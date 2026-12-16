@@ -16,7 +16,7 @@ import org.eclipse.lsp4j.Range
 import org.eclipse.lsp4j.TextDocumentIdentifier
 import org.eclipse.lsp4j.TextEdit
 import org.fstarlang.rider.FStarPluginConstants
-import org.fstarlang.rider.settings.FStarSettingsState
+import org.fstarlang.rider.settings.FStarEffectiveSettings
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -150,7 +150,7 @@ class FStarLspService(private val project: Project) {
         val settingsJson = JsonObject().apply {
             add(
                 FStarPluginConstants.CONFIG_SECTION,
-                FStarJsonCodec.gson.toJsonTree(FStarSettingsState.getInstance().toLspServerSettings()),
+                FStarJsonCodec.gson.toJsonTree(FStarEffectiveSettings.forProject(project).toLspServerSettings()),
             )
         }
         val params = DidChangeConfigurationParams(settingsJson)

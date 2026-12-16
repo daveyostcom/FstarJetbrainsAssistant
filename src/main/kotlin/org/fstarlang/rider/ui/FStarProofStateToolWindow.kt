@@ -28,7 +28,7 @@ import org.fstarlang.rider.FStarPluginConstants
 import org.fstarlang.rider.lsp.FStarLspService
 import org.fstarlang.rider.lsp.FStarStatusKind
 import org.fstarlang.rider.lsp.FStarUriUtils
-import org.fstarlang.rider.settings.FStarSettingsState
+import org.fstarlang.rider.settings.FStarEffectiveSettings
 import org.fstarlang.rider.verification.DocumentVerificationSnapshot
 import org.fstarlang.rider.verification.FStarVerificationListener
 import org.fstarlang.rider.verification.FStarVerificationStateService
@@ -121,7 +121,7 @@ class FStarProofStatePanel(private val project: Project) : JPanel(BorderLayout()
                     val activeFile = resolveActiveFStarFile() ?: return
                     if (FStarUriUtils.normalizeUri(FStarUriUtils.toLspUri(activeFile)) == uri) {
                         updateHeader(activeFile, snapshot, lastLine, lastColumn)
-                        if (FStarSettingsState.getInstance().autoUpdateProofState) {
+                        if (FStarEffectiveSettings.forProject(project).autoUpdateProofState) {
                             scheduleQuery(activeFile, lastLine, lastColumn, delayMs = 200)
                         }
                     }
@@ -138,7 +138,7 @@ class FStarProofStatePanel(private val project: Project) : JPanel(BorderLayout()
                     }
                     val snapshot = FStarVerificationStateService.getInstance(project).getSnapshotForFile(file)
                     updateHeader(file, snapshot, line, column)
-                    if (FStarSettingsState.getInstance().autoUpdateProofState) {
+                    if (FStarEffectiveSettings.forProject(project).autoUpdateProofState) {
                         scheduleQuery(file, line, column, delayMs = 250)
                     }
                 }

@@ -11,6 +11,7 @@ object FStarPluginConstants {
     const val LSP_LANGUAGE_ID: String = "fstar"
     const val CONFIG_SECTION: String = "fstarVSCodeAssistant"
     const val PROOF_STATE_TOOL_WINDOW_ID: String = "F* Proof State"
+    const val NOTIFICATION_GROUP_ID: String = "F* Language Server"
 }
 
 object FStarIcons {

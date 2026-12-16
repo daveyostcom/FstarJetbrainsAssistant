@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://fstar-lang.org/schemas/pal-config.schema.json",
+  "title": "F* PAL Project Configuration (pal.config.json)",
+  "description": "Configuration file for Proof Annotation Language (PAL) C/header verification with F* and fstar-vscode-assistant.",
+  "type": "object",
+  "properties": {
+    "fstar_exe": {
+      "type": "string",
+      "description": "Path or executable name for fstar.exe used to verify translated PAL modules."
+    },
+    "options": {
+      "type": "array",
+      "description": "Additional command-line options passed to fstar.exe.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "include_dirs": {
+      "type": "array",
+      "description": "Additional F* include directories for PAL verification.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cwd": {
+      "type": "string",
+      "description": "Working directory for PAL translation and verification."
+    },
+    "pulse_exe": {
+      "type": "string",
+      "description": "Optional path to Pulse / PAL translator executable."
+    }
+  },
+  "additionalProperties": true
+}

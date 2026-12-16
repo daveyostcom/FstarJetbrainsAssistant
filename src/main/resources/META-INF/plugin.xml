@@ -6,6 +6,7 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.textmate</depends>
     <depends>com.redhat.devtools.lsp4ij</depends>
+    <depends optional="true" config-file="fstar-json-schema.xml">com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- File Type & Language Registration (distinct from F# .fs/.fsi/.fsx) -->
@@ -90,7 +91,23 @@
             id="org.fstarlang.rider.settings"
             displayName="F*"
             instance="org.fstarlang.rider.settings.FStarConfigurable"/>
+
+        <projectConfigurable
+            parentId="org.fstarlang.rider.settings"
+            id="org.fstarlang.rider.projectSettings"
+            displayName="Project Overrides"
+            instance="org.fstarlang.rider.settings.FStarProjectConfigurable"/>
+
+        <notificationGroup
+            id="F* Language Server"
+            displayType="BALLOON"/>
     </extensions>
+
+    <applicationListeners>
+        <listener
+            class="org.fstarlang.rider.settings.FStarConfigFileWatcher"
+            topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </applicationListeners>
 
     <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
         <server

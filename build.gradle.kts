@@ -26,6 +26,7 @@ dependencies {
     intellijPlatform {
         rider(providers.gradleProperty("platformVersion").get())
         bundledPlugin("org.jetbrains.plugins.textmate")
+        bundledPlugin("com.intellij.modules.json")
         plugin("com.redhat.devtools.lsp4ij", providers.gradleProperty("lsp4ijVersion").get())
         pluginVerifier()
         testFramework(TestFrameworkType.Platform)

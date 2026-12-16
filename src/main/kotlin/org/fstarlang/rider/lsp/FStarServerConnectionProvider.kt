@@ -7,6 +7,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.SystemInfo
 import com.redhat.devtools.lsp4ij.server.OSProcessStreamConnectionProvider
 import org.fstarlang.rider.FStarResourceLocator
+import org.fstarlang.rider.settings.FStarEffectiveSettings
 import org.fstarlang.rider.settings.FStarSettingsState
 import java.io.File
 import java.nio.charset.StandardCharsets
@@ -45,7 +46,7 @@ class FStarServerConnectionProvider(private val project: Project) : OSProcessStr
         }
 
         val pathPrependDirs = mutableListOf<String>()
-        val fstarPath = settings.resolveEffectiveFStarPath()
+        val fstarPath = FStarEffectiveSettings.forProject(project).resolveEffectiveFStarPath()
         if (!fstarPath.isNullOrBlank()) {
             val fstarFile = Path.of(fstarPath).toAbsolutePath().normalize()
             if (Files.isRegularFile(fstarFile)) {

@@ -8,7 +8,7 @@ import org.eclipse.lsp4j.ConfigurationParams
 import org.eclipse.lsp4j.PublishDiagnosticsParams
 import org.eclipse.lsp4j.jsonrpc.services.JsonNotification
 import org.fstarlang.rider.FStarPluginConstants
-import org.fstarlang.rider.settings.FStarSettingsState
+import org.fstarlang.rider.settings.FStarEffectiveSettings
 import org.fstarlang.rider.verification.FStarVerificationStateService
 import java.util.concurrent.CompletableFuture
 
@@ -71,7 +71,7 @@ class FStarLanguageClient(project: Project) : LanguageClientImpl(project) {
     }
 
     private fun buildSectionSettingsJson(): JsonObject {
-        val settings = FStarSettingsState.getInstance().toLspServerSettings()
+        val settings = FStarEffectiveSettings.forProject(project).toLspServerSettings()
         return FStarJsonCodec.gson.toJsonTree(settings).asJsonObject
     }
 }

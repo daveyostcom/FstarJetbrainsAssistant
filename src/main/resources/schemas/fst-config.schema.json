@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://fstar-lang.org/schemas/fst-config.schema.json",
+  "title": "F* Project Configuration (*.fst.config.json)",
+  "description": "Configuration file for fstar-vscode-assistant and FstarJetbrainsSupport specifying the F* executable, compiler flags, include directories, and working directory.",
+  "type": "object",
+  "properties": {
+    "fstar_exe": {
+      "type": "string",
+      "description": "Path or executable name for fstar.exe (for example, 'fstar.exe' or '/path/to/bin/fstar.exe')."
+    },
+    "options": {
+      "type": "array",
+      "description": "Additional command-line options passed to fstar.exe.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "include_dirs": {
+      "type": "array",
+      "description": "Additional directories added via --include for module resolution.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cwd": {
+      "type": "string",
+      "description": "Working directory used when invoking fstar.exe (defaults to the directory containing this config file)."
+    }
+  },
+  "additionalProperties": false
+}

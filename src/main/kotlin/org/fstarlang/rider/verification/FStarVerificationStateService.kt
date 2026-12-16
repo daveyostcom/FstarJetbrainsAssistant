@@ -34,7 +34,7 @@ import org.fstarlang.rider.lsp.FStarStatusKind
 import org.fstarlang.rider.lsp.FStarUriUtils
 import org.fstarlang.rider.lsp.FragmentStatus
 import org.fstarlang.rider.lsp.StatusNotificationParams
-import org.fstarlang.rider.settings.FStarSettingsState
+import org.fstarlang.rider.settings.FStarEffectiveSettings
 import java.awt.Color
 import java.util.concurrent.ConcurrentHashMap
 import javax.swing.Icon
@@ -259,7 +259,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
         val document = editor.document
         if (document.textLength == 0 || snapshot.fragments.isEmpty()) return
 
-        val showLightCheck = FStarSettingsState.getInstance().showLightCheckIcon
+        val showLightCheck = FStarEffectiveSettings.forProject(project).showLightCheckIcon
         val markupModel = editor.markupModel
         val created = mutableListOf<RangeHighlighter>()
         var gutterLinesRendered = 0
