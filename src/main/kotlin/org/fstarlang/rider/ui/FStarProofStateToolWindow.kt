@@ -29,6 +29,7 @@ import org.fstarlang.rider.lsp.FStarLspService
 import org.fstarlang.rider.lsp.FStarStatusKind
 import org.fstarlang.rider.lsp.FStarUriUtils
 import org.fstarlang.rider.settings.FStarEffectiveSettings
+import org.fstarlang.rider.settings.FStarToolchainInfoService
 import org.fstarlang.rider.verification.DocumentVerificationSnapshot
 import org.fstarlang.rider.verification.FStarVerificationListener
 import org.fstarlang.rider.verification.FStarVerificationStateService
@@ -215,6 +216,18 @@ class FStarProofStatePanel(private val project: Project) : JPanel(BorderLayout()
         sb.appendLine("  Lax-verified:  ${snapshot.countByKind(FStarStatusKind.LAX_OK, FStarStatusKind.LIGHT_OK)} fragment(s)")
         sb.appendLine("  In progress:   ${snapshot.countByKind(FStarStatusKind.IN_PROGRESS, FStarStatusKind.STARTED)} fragment(s)")
         sb.appendLine("  Diagnostics:   ${snapshot.errorDiagnosticCount} error(s), ${snapshot.warningDiagnosticCount} warning(s)")
+        val toolchain = FStarToolchainInfoService.getInstance(project).getCachedInfo(file)
+        if (toolchain != null) {
+            sb.appendLine("  Toolchain:     ${toolchain.fstarExe ?: "unresolved"}")
+            if (!toolchain.versionSummary.isNullOrBlank()) {
+                sb.appendLine("  Version:       ${toolchain.versionSummary}")
+            }
+            if (!toolchain.configFilePath.isNullOrBlank()) {
+                sb.appendLine("  Config:        ${toolchain.configFilePath}")
+            }
+        } else {
+            FStarToolchainInfoService.getInstance(project).prefetchIfAbsent(file)
+        }
         bodyArea.text = sb.toString()
         bodyArea.caretPosition = 0
     }

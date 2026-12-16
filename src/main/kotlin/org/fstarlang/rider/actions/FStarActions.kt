@@ -1,5 +1,8 @@
 package org.fstarlang.rider.actions
 
+import com.intellij.notification.Notification
+import com.intellij.notification.NotificationType
+import com.intellij.notification.Notifications
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -10,8 +13,10 @@ import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.DumbAware
 import com.redhat.devtools.lsp4ij.LSPIJUtils
 import org.eclipse.lsp4j.Position
+import org.fstarlang.rider.FStarPluginConstants
 import org.fstarlang.rider.editor.FStarTextEditApplier
 import org.fstarlang.rider.lsp.FStarLspService
+import org.fstarlang.rider.settings.FStarToolchainInfoService
 import org.fstarlang.rider.verification.FStarVerificationStateService
 
 abstract class FStarEditorAction : AnAction(), DumbAware {
@@ -133,6 +138,32 @@ class FormatFStarFileAction : FStarEditorAction() {
                             })
                         }
                     }
+                }
+            }
+    }
+}
+
+/** Queries `$/fstar/getFStarExe`, `fstar.exe --version`, and nearest config and displays toolchain info. */
+class ShowFStarInfoAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val file = resolveFile(e) ?: return
+        FStarToolchainInfoService.getInstance(project)
+            .inspectToolchain(file)
+            .thenAccept { info ->
+                ApplicationManager.getApplication().invokeLater {
+                    if (project.isDisposed) return@invokeLater
+                    val body = FStarToolchainInfoService.formatInfoForDisplay(file.name, info)
+                        .replace("\n", "<br/>")
+                    Notifications.Bus.notify(
+                        Notification(
+                            FStarPluginConstants.NOTIFICATION_GROUP_ID,
+                            "F* Toolchain Info",
+                            body,
+                            NotificationType.INFORMATION,
+                        ),
+                        project,
+                    )
                 }
             }
     }

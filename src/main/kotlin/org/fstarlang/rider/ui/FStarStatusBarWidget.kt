@@ -19,6 +19,7 @@ import org.fstarlang.rider.FStarPluginConstants
 import org.fstarlang.rider.lsp.FStarStatusKind
 import org.fstarlang.rider.lsp.FStarUriUtils
 import org.fstarlang.rider.settings.FStarConfigurable
+import org.fstarlang.rider.settings.FStarToolchainInfoService
 import org.fstarlang.rider.verification.DocumentVerificationSnapshot
 import org.fstarlang.rider.verification.FStarSolverStatus
 import org.fstarlang.rider.verification.FStarVerificationListener
@@ -96,9 +97,16 @@ class FStarStatusBarWidget(project: Project) :
         val okCount = snap.countByKind(FStarStatusKind.OK)
         val laxCount = snap.countByKind(FStarStatusKind.LAX_OK, FStarStatusKind.LIGHT_OK)
         val checkingCount = snap.countByKind(FStarStatusKind.IN_PROGRESS, FStarStatusKind.STARTED)
+        val cachedInfo = FStarToolchainInfoService.getInstance(project).getCachedInfo(file)
         return buildString {
             append("F* — ${file.name}: ${snap.solverStatus.displayText}")
             append(" (Verified: $okCount, Lax: $laxCount, Checking: $checkingCount, Errors: ${snap.errorDiagnosticCount})")
+            if (!cachedInfo?.fstarExe.isNullOrBlank()) {
+                append(" | fstar.exe: ${cachedInfo!!.fstarExe}")
+                if (!cachedInfo.versionSummary.isNullOrBlank()) {
+                    append(" (${cachedInfo.versionSummary})")
+                }
+            }
             append(" — Click for F* actions")
         }
     }
@@ -115,6 +123,7 @@ class FStarStatusBarWidget(project: Project) :
             actionManager.getAction("FStar.RestartProcess")?.let { add(it) }
             actionManager.getAction("FStar.KillAll")?.let { add(it) }
             addSeparator()
+            actionManager.getAction("FStar.ShowToolchainInfo")?.let { add(it) }
             add(object : com.intellij.openapi.actionSystem.AnAction("Open F* Proof State Tool Window") {
                 override fun actionPerformed(e: com.intellij.openapi.actionSystem.AnActionEvent) {
                     ToolWindowManager.getInstance(project)
@@ -163,6 +172,9 @@ class FStarStatusBarWidget(project: Project) :
             val snap = FStarVerificationStateService.getInstance(project).getSnapshotForFile(active)
             currentSnapshot = snap
             currentStatus = snap.solverStatus
+            FStarToolchainInfoService.getInstance(project).prefetchIfAbsent(active) {
+                myStatusBar?.updateWidget(ID())
+            }
         }
         myStatusBar?.updateWidget(ID())
     }

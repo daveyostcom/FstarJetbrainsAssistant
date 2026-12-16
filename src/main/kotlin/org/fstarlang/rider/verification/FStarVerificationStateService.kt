@@ -35,6 +35,7 @@ import org.fstarlang.rider.lsp.FStarUriUtils
 import org.fstarlang.rider.lsp.FragmentStatus
 import org.fstarlang.rider.lsp.StatusNotificationParams
 import org.fstarlang.rider.settings.FStarEffectiveSettings
+import org.fstarlang.rider.settings.FStarToolchainInfoService
 import java.awt.Color
 import java.util.concurrent.ConcurrentHashMap
 import javax.swing.Icon
@@ -191,12 +192,14 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
 
     fun handleDocumentRestarted(file: VirtualFile) {
         val normalizedUri = FStarUriUtils.normalizeUri(FStarUriUtils.toLspUri(file))
+        FStarToolchainInfoService.getInstance(project).invalidate(file)
         val snapshot = tracker.clearDocument(normalizedUri)
         scheduleHighlightUpdate(normalizedUri, snapshot)
     }
 
     fun handleKillAll() {
         val uris = tracker.trackedUris()
+        FStarToolchainInfoService.getInstance(project).invalidateAll()
         tracker.clearAll()
         for (uri in uris) {
             scheduleHighlightUpdate(uri, DocumentVerificationSnapshot(uri))
@@ -205,6 +208,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
 
     fun handleServerStopped() {
         val uris = tracker.trackedUris()
+        FStarToolchainInfoService.getInstance(project).invalidateAll()
         for (uri in uris) {
             val snapshot = tracker.clearInFlightFragments(uri)
             scheduleHighlightUpdate(uri, snapshot)

@@ -215,6 +215,12 @@
                 description="Format the entire active F* file via textDocument/rangeFormatting"/>
 
             <action
+                id="FStar.ShowToolchainInfo"
+                class="org.fstarlang.rider.actions.ShowFStarInfoAction"
+                text="Show F* Toolchain Info"
+                description="Inspect the effective fstar.exe path, version, and configuration file ($/fstar/getFStarExe)"/>
+
+            <action
                 id="FStar.SwitchToTranslatedFst"
                 class="org.fstarlang.rider.actions.SwitchToTranslatedFstAction"
                 text="Switch to Translated F* File"

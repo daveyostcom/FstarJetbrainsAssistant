@@ -309,9 +309,23 @@ class FStarBundledServerIntegrationTest {
                 !formatResp.has("result") || formatResp["result"].isJsonNull || formatResp["result"].isJsonArray,
             )
 
+            // 6. $/fstar/getFStarExe returns the resolved fstar executable for the open document
+            writeLspFrame(
+                out,
+                """{"jsonrpc":"2.0","id":6,"method":"$/fstar/getFStarExe","params":{"uri":${FStarJsonCodec.gson.toJson(docUri)}}}""",
+            )
+            val fstarExeResp = awaitResponse(6, timeoutMs = 15_000L)
+            assertTrue("Expected no JSON-RPC error on $/fstar/getFStarExe, got: $fstarExeResp", !fstarExeResp.has("error"))
+            val parsedExe = FStarJsonCodec.gson.fromJson(fstarExeResp["result"], GetFStarExeResponse::class.java)
+            assertNotNull("Expected non-null GetFStarExeResponse", parsedExe)
+            assertTrue(
+                "Expected non-blank fstar_exe from $/fstar/getFStarExe, got: ${parsedExe.fstarExe}",
+                !parsedExe.fstarExe.isNullOrBlank(),
+            )
+
             writeLspFrame(out, """{"jsonrpc":"2.0","method":"$/fstar/killAll","params":{}}""")
-            writeLspFrame(out, """{"jsonrpc":"2.0","id":6,"method":"shutdown","params":null}""")
-            awaitResponse(6)
+            writeLspFrame(out, """{"jsonrpc":"2.0","id":7,"method":"shutdown","params":null}""")
+            awaitResponse(7)
             writeLspFrame(out, """{"jsonrpc":"2.0","method":"exit","params":null}""")
             assertTrue("Server did not exit cleanly after shutdown/exit", process.waitFor(10, TimeUnit.SECONDS))
             assertEquals(0, process.exitValue())
