@@ -55,6 +55,18 @@
             language="FStar"
             implementationClass="org.fstarlang.rider.editor.FStarFoldingBuilder"/>
 
+        <!-- Structure view outline & live templates -->
+        <lang.psiStructureViewFactory
+            language="FStar"
+            implementationClass="org.fstarlang.rider.editor.FStarStructureViewFactory"/>
+
+        <defaultLiveTemplates
+            file="/liveTemplates/FStar.xml"/>
+
+        <liveTemplateContext
+            contextId="FSTAR"
+            implementation="org.fstarlang.rider.editor.FStarLiveTemplateContext"/>
+
         <!-- Status Bar Widget -->
         <statusBarWidgetFactory
             id="FStarSolverStatusWidget"

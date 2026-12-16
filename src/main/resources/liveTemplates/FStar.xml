@@ -1,0 +1,128 @@
+<templateSet group="F*">
+    <!-- Structural F* snippets -->
+    <template name="lemma"
+              value="let $NAME$ ($ARGS$) : Lemma ($PROP$) =&#10;  $END$"
+              description="Define an F* lemma"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;my_lemma&quot;" alwaysStopAt="true"/>
+        <variable name="ARGS" expression="" defaultValue="&quot;x:int&quot;" alwaysStopAt="true"/>
+        <variable name="PROP" expression="" defaultValue="&quot;True&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="lemreq"
+              value="let $NAME$ ($ARGS$)&#10;  : Lemma (requires $REQ$)&#10;          (ensures $ENS$)&#10;  = $END$"
+              description="Define an F* lemma with requires and ensures clauses"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;my_lemma&quot;" alwaysStopAt="true"/>
+        <variable name="ARGS" expression="" defaultValue="&quot;x:int&quot;" alwaysStopAt="true"/>
+        <variable name="REQ" expression="" defaultValue="&quot;True&quot;" alwaysStopAt="true"/>
+        <variable name="ENS" expression="" defaultValue="&quot;True&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="letrec"
+              value="let rec $NAME$ ($ARG$ : $TYPE$) : Tot $RET$ (decreases $ARG$) =&#10;  $END$"
+              description="Define a terminating recursive F* function"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;f&quot;" alwaysStopAt="true"/>
+        <variable name="ARG" expression="" defaultValue="&quot;n&quot;" alwaysStopAt="true"/>
+        <variable name="TYPE" expression="" defaultValue="&quot;nat&quot;" alwaysStopAt="true"/>
+        <variable name="RET" expression="" defaultValue="&quot;nat&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="assertby"
+              value="assert ($PROP$) by (&#10;  $END$&#10;)"
+              description="Assert a proposition discharged by a tactic"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="PROP" expression="" defaultValue="&quot;True&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="pushopt"
+              value="#push-options &quot;$OPTS$&quot;&#10;$END$&#10;#pop-options"
+              description="Scoped #push-options / #pop-options block"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="OPTS" expression="" defaultValue="&quot;--z3rlimit 20 --fuel 2 --ifuel 1&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="match"
+              value="match $EXPR$ with&#10;| $PAT$ -> $BODY$&#10;| $END$"
+              description="Pattern matching expression"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="EXPR" expression="" defaultValue="&quot;x&quot;" alwaysStopAt="true"/>
+        <variable name="PAT" expression="" defaultValue="&quot;_&quot;" alwaysStopAt="true"/>
+        <variable name="BODY" expression="" defaultValue="&quot;()&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <template name="val"
+              value="val $NAME$ : $TYPE$$END$"
+              description="Top-level val signature declaration"
+              toReformat="false"
+              toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;f&quot;" alwaysStopAt="true"/>
+        <variable name="TYPE" expression="" defaultValue="&quot;int -> int&quot;" alwaysStopAt="true"/>
+        <context>
+            <option name="FSTAR" value="true"/>
+        </context>
+    </template>
+
+    <!-- Unicode / LaTeX math symbol expansions -->
+    <template name="\forall" value="∀$END$" description="Unicode universal quantifier (∀)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\exists" value="∃$END$" description="Unicode existential quantifier (∃)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\lambda" value="λ$END$" description="Unicode lambda (λ)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\to" value="→$END$" description="Unicode right arrow (→)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\land" value="∧$END$" description="Unicode logical conjunction (∧)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\lor" value="∨$END$" description="Unicode logical disjunction (∨)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\neg" value="¬$END$" description="Unicode logical negation (¬)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\neq" value="≠$END$" description="Unicode not-equal (≠)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\le" value="≤$END$" description="Unicode less-than-or-equal (≤)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\ge" value="≥$END$" description="Unicode greater-than-or-equal (≥)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\alpha" value="α$END$" description="Unicode Greek alpha (α)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+    <template name="\beta" value="β$END$" description="Unicode Greek beta (β)" toReformat="false" toShortenFQNames="false">
+        <context><option name="FSTAR" value="true"/></context>
+    </template>
+</templateSet>
