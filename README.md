@@ -119,7 +119,7 @@ lifecycle test against the bundled `main.js` + `stdio-shim.js`.
 
 ## Rebuilding after changes
 
-Run these commands from the repository root (`/Users/yost/p/dev/FstarJetbrainsSupport`):
+Run these commands from the repository root (`/Users/yost/p/dev/fstarplugin`):
 
 ```sh
 # Build the installable plugin zip -> build/distributions/FstarJetbrainsSupport-1.0.0.zip

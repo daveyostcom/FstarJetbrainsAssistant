@@ -20,7 +20,7 @@ Confirm the plugin and toolchain are active in Rider:
   - **Node.js executable:** Leave blank if the auto-detected path underneath points to Node.js 18+
     (for example `/opt/homebrew/bin/node`), or click **Auto-detect** / browse to it.
   - **Use bundled fstar-vscode-assistant language server (v0.25.4)** is checked.
-- Open `/Users/yost/p/dev/FstarJetbrainsSupport` in Rider (or copy `examples/Playground.fsti` and
+- Open `/Users/yost/p/dev/fstarplugin` in Rider (or copy `examples/Playground.fsti` and
   `examples/Playground.fst` into any Rider project).
 
 ## Opening the playground files
