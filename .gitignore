@@ -2,7 +2,23 @@
 .intellijPlatform/
 .kotlin/
 build/
-.idea/
 *.iml
 out/
 .DS_Store
+
+# IntelliJ IDEA / JetBrains IDEs: ignore everything in .idea/ except shared project files
+**/*/.idea/
+!/examples/.idea/
+/examples/.idea/*
+!/examples/.idea/vcs.xml
+!/examples/.idea/encodings.xml
+
+/.idea/*
+!/.idea/vcs.xml
+!/.idea/gradle.xml
+!/.idea/encodings.xml
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
+!/.idea/runConfigurations/
+!/.idea/copyright/
+

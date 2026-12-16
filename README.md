@@ -8,6 +8,11 @@ Built by Antigravity (Google DeepMind) for Dave Yost.
 
 Repository: https://github.com/daveyostcom/FstarJetbrainsAssistant
 
+## IDEs
+
+- **IntelliJ IDEA — main repository directory:** Open the repository root in IntelliJ IDEA to develop, build, test, and verify the plugin (configured with shared `.idea/` Gradle linkage and run configurations).
+- **JetBrains Rider — `examples/`:** Open the `examples/` directory in JetBrains Rider to try out the F\* plugin against `Playground.fst` and `Playground.fsti` without mixing Rider workspace files into the main IDEA project.
+
 ## How the plugin was built
 
 The plugin is a Kotlin/JVM IntelliJ Platform project configured in `build.gradle.kts` and
