@@ -1,6 +1,6 @@
 <idea-plugin>
     <id>org.fstarlang.fstar</id>
-    <name>FStar Language Support</name>
+    <name>FstarJetbrainsSupport</name>
     <vendor>Dave Yost</vendor>
 
     <depends>com.intellij.modules.platform</depends>

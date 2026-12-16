@@ -201,9 +201,10 @@ class FStarBundledServerIntegrationTest {
             }
 
             val rootUri = workspaceRoot.toUri().toString()
+            val rootName = workspaceRoot.fileName?.toString() ?: "FstarJetbrainsSupport"
             writeLspFrame(
                 out,
-                """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":${FStarJsonCodec.gson.toJson(rootUri)},"capabilities":{"workspace":{"configuration":true,"workspaceFolders":true}},"workspaceFolders":[{"uri":${FStarJsonCodec.gson.toJson(rootUri)},"name":"fstarplugin"}]}}""",
+                """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":${FStarJsonCodec.gson.toJson(rootUri)},"capabilities":{"workspace":{"configuration":true,"workspaceFolders":true}},"workspaceFolders":[{"uri":${FStarJsonCodec.gson.toJson(rootUri)},"name":${FStarJsonCodec.gson.toJson(rootName)}}]}}""",
             )
             val initResp = awaitResponse(1)
             assertTrue(initResp["result"].asJsonObject["capabilities"].asJsonObject["hoverProvider"].asBoolean)
