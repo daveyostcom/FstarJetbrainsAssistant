@@ -28,7 +28,7 @@ abstract class FStarEditorAction : AnAction(), DumbAware {
         val file = e.getData(CommonDataKeys.VIRTUAL_FILE)
             ?: editor?.document?.let { FileDocumentManager.getInstance().getFile(it) }
         e.presentation.isEnabledAndVisible =
-            project != null && editor != null && FStarVerificationStateService.isFStarFile(file)
+            project != null && editor != null && FStarVerificationStateService.isFStarOrPalFile(file, project)
     }
 
     protected fun resolveFile(e: AnActionEvent) =
@@ -177,8 +177,8 @@ class SwitchToTranslatedFstAction : AnAction(), DumbAware {
         val project = e.project
         val editor = e.getData(CommonDataKeys.EDITOR)
         val file = e.getData(CommonDataKeys.VIRTUAL_FILE)
-        val ext = file?.extension?.lowercase()
-        e.presentation.isEnabledAndVisible = project != null && editor != null && (ext == "c" || ext == "h" || ext == "fst" || ext == "fsti")
+        e.presentation.isEnabledAndVisible =
+            project != null && editor != null && FStarVerificationStateService.isFStarOrPalFile(file, project)
     }
 
     override fun actionPerformed(e: AnActionEvent) {

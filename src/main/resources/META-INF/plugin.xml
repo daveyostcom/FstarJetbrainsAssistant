@@ -127,6 +127,12 @@
             patterns="*.fst;*.fsti"
             languageId="fstar"/>
 
+        <fileNamePatternMapping
+            serverId="fstarLanguageServer"
+            patterns="*.c;*.h"
+            languageId="c"
+            documentMatcher="org.fstarlang.rider.lsp.FStarPalDocumentMatcher"/>
+
         <languageMapping
             serverId="fstarLanguageServer"
             language="FStar"

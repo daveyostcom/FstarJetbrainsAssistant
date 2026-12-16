@@ -159,11 +159,11 @@ class FStarStatusBarWidget(project: Project) :
 
     private fun currentActiveFStarFile(): VirtualFile? {
         val selected = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        return selected?.takeIf { FStarVerificationStateService.isFStarFile(it) }
+        return selected?.takeIf { FStarVerificationStateService.isFStarOrPalFile(it, project) }
     }
 
     private fun refreshFromActiveFile(file: VirtualFile?) {
-        activeFStarFile = file?.takeIf { FStarVerificationStateService.isFStarFile(it) }
+        activeFStarFile = file?.takeIf { FStarVerificationStateService.isFStarOrPalFile(it, project) }
         val active = activeFStarFile
         if (active == null) {
             currentSnapshot = null

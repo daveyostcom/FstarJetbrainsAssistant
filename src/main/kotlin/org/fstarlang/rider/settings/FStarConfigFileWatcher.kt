@@ -87,8 +87,7 @@ class FStarConfigFileWatcher : BulkFileListener {
             ApplicationManager.getApplication().invokeLater {
                 if (project.isDisposed) return@invokeLater
                 val openFStarFiles = FileEditorManager.getInstance(project).openFiles.filter {
-                    FStarVerificationStateService.isFStarFile(it) ||
-                        it.extension?.lowercase() in setOf("c", "h")
+                    FStarVerificationStateService.isFStarOrPalFile(it, project)
                 }
                 if (openFStarFiles.isEmpty()) return@invokeLater
 

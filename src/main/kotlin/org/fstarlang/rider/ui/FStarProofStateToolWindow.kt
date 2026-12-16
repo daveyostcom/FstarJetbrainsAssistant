@@ -238,7 +238,7 @@ class FStarProofStatePanel(private val project: Project) : JPanel(BorderLayout()
 
     private fun resolveActiveFStarFile(): VirtualFile? {
         val selected = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        return selected?.takeIf { FStarVerificationStateService.isFStarFile(it) }
+        return selected?.takeIf { FStarVerificationStateService.isFStarOrPalFile(it, project) }
     }
 
     override fun dispose() {

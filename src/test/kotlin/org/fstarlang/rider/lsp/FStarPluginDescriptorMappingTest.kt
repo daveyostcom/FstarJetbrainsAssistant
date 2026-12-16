@@ -47,14 +47,21 @@ class FStarPluginDescriptorMappingTest {
 
         val patternMappings = childElements(lspExtensions, "fileNamePatternMapping")
             .filter { it.getAttribute("serverId") == FStarPluginConstants.LANGUAGE_SERVER_ID }
+        val fstarPatternMappings = patternMappings.filter {
+            it.getAttribute("languageId") == FStarPluginConstants.LSP_LANGUAGE_ID
+        }
         assertTrue(
-            "Expected at least one <fileNamePatternMapping> for ${FStarPluginConstants.LANGUAGE_SERVER_ID}",
-            patternMappings.isNotEmpty(),
+            "Expected at least one <fileNamePatternMapping> with languageId=\"${FStarPluginConstants.LSP_LANGUAGE_ID}\"",
+            fstarPatternMappings.isNotEmpty(),
         )
 
+        val palPatternMappings = patternMappings.filter { it.getAttribute("languageId") == "c" }
+        assertEquals("Expected conditional PAL <fileNamePatternMapping> for *.c;*.h", 1, palPatternMappings.size)
+        assertEquals("*.c;*.h", palPatternMappings[0].getAttribute("patterns"))
+        assertEquals(FStarPalDocumentMatcher::class.java.name, palPatternMappings[0].getAttribute("documentMatcher"))
+
         val matcherFactory = FileNameMatcherFactory.getInstance()
-        val matchers = patternMappings.flatMap { mapping ->
-            assertEquals(FStarPluginConstants.LSP_LANGUAGE_ID, mapping.getAttribute("languageId"))
+        val matchers = fstarPatternMappings.flatMap { mapping ->
             mapping.getAttribute("patterns")
                 .split(';')
                 .map { it.trim() }

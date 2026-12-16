@@ -30,6 +30,7 @@ import org.eclipse.lsp4j.Position
 import org.eclipse.lsp4j.PublishDiagnosticsParams
 import org.fstarlang.rider.FStarIcons
 import org.fstarlang.rider.lang.FStarFileType
+import org.fstarlang.rider.lsp.FStarPalDocumentMatcher
 import org.fstarlang.rider.lsp.FStarStatusKind
 import org.fstarlang.rider.lsp.FStarUriUtils
 import org.fstarlang.rider.lsp.FragmentStatus
@@ -88,7 +89,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
             object : DocumentListener {
                 override fun beforeDocumentChange(event: DocumentEvent) {
                     val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
-                    if (!isFStarFile(file)) return
+                    if (!isFStarOrPalFile(file, project)) return
                     val normalizedUri = FStarUriUtils.normalizeUri(FStarUriUtils.toLspUri(file))
                     val offset = event.offset.coerceIn(0, event.document.textLength)
                     val line = event.document.getLineNumber(offset)
@@ -101,7 +102,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
 
                 override fun documentChanged(event: DocumentEvent) {
                     val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
-                    if (!isFStarFile(file)) return
+                    if (!isFStarOrPalFile(file, project)) return
                     val normalizedUri = FStarUriUtils.normalizeUri(FStarUriUtils.toLspUri(file))
                     if (pendingInvalidationUris.remove(normalizedUri)) {
                         val snapshot = tracker.getSnapshot(normalizedUri)
@@ -117,7 +118,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
                 override fun caretPositionChanged(event: CaretEvent) {
                     if (event.editor.project != project) return
                     val file = FileDocumentManager.getInstance().getFile(event.editor.document) ?: return
-                    if (!isFStarFile(file)) return
+                    if (!isFStarOrPalFile(file, project)) return
                     val pos = event.newPosition
                     project.messageBus.syncPublisher(FStarVerificationListener.TOPIC)
                         .onActiveEditorOrCaretChanged(file, pos.line, pos.column)
@@ -132,7 +133,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
                     val editor = event.editor
                     if (editor.project != project) return
                     val file = FileDocumentManager.getInstance().getFile(editor.document) ?: return
-                    if (!isFStarFile(file)) return
+                    if (!isFStarOrPalFile(file, project)) return
                     val normalizedUri = FStarUriUtils.normalizeUri(FStarUriUtils.toLspUri(file))
                     val snapshot = tracker.getSnapshot(normalizedUri)
                     if (snapshot.fragments.isNotEmpty()) {
@@ -160,7 +161,7 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
                     val caretPos = editor?.caretModel?.logicalPosition
                     project.messageBus.syncPublisher(FStarVerificationListener.TOPIC)
                         .onActiveEditorOrCaretChanged(
-                            file?.takeIf { isFStarFile(it) },
+                            file?.takeIf { isFStarOrPalFile(it, project) },
                             caretPos?.line ?: 0,
                             caretPos?.column ?: 0,
                         )
@@ -465,6 +466,11 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
             if (file.fileType == FStarFileType) return true
             val ext = file.extension?.lowercase()
             return ext == "fst" || ext == "fsti"
+        }
+
+        fun isFStarOrPalFile(file: VirtualFile?, project: Project?): Boolean {
+            if (isFStarFile(file)) return true
+            return FStarPalDocumentMatcher.isPalFile(file, project)
         }
 
         fun getInstance(project: Project): FStarVerificationStateService =
