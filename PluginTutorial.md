@@ -32,10 +32,19 @@ Check these four baseline behaviors immediately:
 
 - **File type separation:** Rider recognizes `.fst` and `.fsti` as F* files with the F* icon,
   separate from F# (`.fs`, `.fsi`, `.fsx`).
-- **Syntax highlighting, brace matching, and commenting:**
+- **Syntax highlighting, brace matching, editing ergonomics, and commenting:**
   - TextMate highlights keywords (`module`, `open`, `val`, `let`, `rec`, `assert`, `by`), comments,
     refinement braces, and logical operators (`/\`, `\/`, `==`).
-  - Placing the cursor on `(` or `{` highlights its matching delimiter.
+  - Typing `(`, `{`, `[`, `(|`, or `"` auto-closes the matching delimiter and wraps active
+    selections; pressing Backspace inside an empty pair deletes both halves; pressing Enter
+    indents after `=`, `->`, `then`, `else`, `with`, `by (`, `begin`, `do`, or `in` and aligns
+    `(* ... *)` block comments.
+  - Multi-line `(* ... *)` comments and top-level declarations can be folded in the gutter.
+  - Press `Cmd+F12` (or open the **Structure** tool window) to browse and jump between top-level
+    declarations.
+  - Type live template abbreviations (`lemma`, `lemreq`, `letrec`, `assertby`, `pushopt`, `match`,
+    `val`) or Unicode math shortcuts (`\forall`, `\exists`, `\lambda`, `\to`, `\land`, `\lor`,
+    `\neg`, `\neq`, `\le`, `\ge`, `\alpha`, `\beta`) followed by `Tab`.
   - Press `Cmd+/` to toggle `//` line comments and `Cmd+Option+/` to toggle `(* ... *)` block
     comments.
 - **Bottom status bar widget:** Look in the lower-right status bar for `F*: Idle` (visible
@@ -52,19 +61,23 @@ Check these four baseline behaviors immediately:
 | Icon | Cue | Meaning |
 |---|---|---|
 | ![F*][ico-fstar] | Blue `F*` badge | `.fst`/`.fsti` file icon; `F*: Idle` |
-| ![Verified][ico-ok] | Green gutter bar + tint | Verified by F* and Z3 (`ok`) |
-| ![Lax][ico-lax] | Light-blue bar + tint | Typechecked; SMT admitted (`lax-ok`) |
-| ![Checking][ico-run] | Amber hourglass + tint | Verifying / Z3 running (`in-progress`) |
-| ![Queued][ico-wait] | Three gray dots + tint | Queued behind active step (`started`) |
-| ![Failed][ico-fail] | Red gutter bar + tint | Typecheck or Z3 failure (`failed`) |
+| ![Verified][ico-ok] | Green gutter bar + tint + stripe | Verified by F* and Z3 (`ok`) |
+| ![Lax][ico-lax] | Solid blue bar + tint + stripe | Explicit lax-verify (`lax-ok`) |
+| ![Light][ico-light] | Dashed cyan bar + tint + stripe | Background flycheck (`light-ok`) |
+| ![Checking][ico-run] | Amber hourglass + tint + stripe | Verifying / Z3 running (`in-progress`) |
+| ![Queued][ico-wait] | Three gray dots + tint + stripe | Queued behind active step (`started`) |
+| ![Failed][ico-fail] | Solid red bar + tint + stripe | Typecheck or Z3 failure (`failed`) |
+| ![LightFail][ico-lfail] | Dashed coral bar + tint + stripe | Flycheck failure (`light-failed`) |
 | ![Tool][ico-tw] | Monochrome `F*` icon | Right-hand **F\* Proof State** stripe |
 
 [ico-fstar]: src/main/resources/icons/fstar.svg
 [ico-ok]: src/main/resources/icons/checked.svg
 [ico-lax]: src/main/resources/icons/laxcheck.svg
+[ico-light]: src/main/resources/icons/lightcheck.svg
 [ico-run]: src/main/resources/icons/hourglass.svg
 [ico-wait]: src/main/resources/icons/started.svg
 [ico-fail]: src/main/resources/icons/failed.svg
+[ico-lfail]: src/main/resources/icons/lightfailed.svg
 [ico-tw]: src/main/resources/icons/fstarToolWindow.svg
 
 ## Exercise 1 — Hover, Go to Definition, and completion
@@ -241,8 +254,14 @@ Example `project.fst.config.json` placed at a project root:
 }
 ```
 
-After editing a `*.fst.config.json`, run **Tools -> F\* -> Restart F\* Process** (`Ctrl+; Ctrl+.`)
-so `fstar-vscode-assistant` reloads the updated flags.
+After editing a `*.fst.config.json` or `pal.config.json` (both of which get JSON Schema completion
+and validation in Rider), the plugin shows a non-intrusive notification with a one-click
+**Restart F\* Processes** action so warm Z3 caches are never wiped unexpectedly on focus-loss
+autosave. You can also override F* settings per project under **Settings -> Languages & Frameworks
+-> F\* -> Project Overrides**, inspect the resolved `fstar.exe` and config via **Tools -> F\* ->
+Show F\* Toolchain Info**, or open PAL `.c`/`.h` files inside directories containing
+`pal.config.json` to get verification markers and **Switch to Translated F\* File** without
+affecting ordinary C/C++ projects.
 
 ## Settings and keyboard shortcuts reference
 
@@ -276,6 +295,8 @@ State** toolbar):
 | Restart Z3 / F* Solver | `Ctrl+; Ctrl+C` | `$/fstar/killAndRestartSolver` |
 | Restart F* Process | `Ctrl+; Ctrl+.` | `$/fstar/restart` |
 | Kill All F* Processes | `Ctrl+; Ctrl+Shift+C` | `$/fstar/killAll` |
+| Format File | **Reformat Code** / menu | `textDocument/rangeFormatting` |
+| Show F* Toolchain Info | menu / status popup | `$/fstar/getFStarExe` |
 | Switch to Translated F* File | menu only | `$/fstar/getTranslatedFst` (PAL C/H) |
 
 ## Troubleshooting

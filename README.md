@@ -16,7 +16,8 @@ The plugin is a Kotlin/JVM IntelliJ Platform project configured in `build.gradle
   JDK 24) and compiles to Java 21 bytecode (`options.release = 21`).
 - **Target IDE and plugin dependencies:** Built against Rider `2025.3` (`pluginSinceBuild=253`,
   with `untilBuild` left open so Rider `2026.3+` loads the plugin). Depends on the bundled
-  TextMate plugin (`org.jetbrains.plugins.textmate`) and Marketplace plugin LSP4IJ
+  TextMate plugin (`org.jetbrains.plugins.textmate`), optional bundled JSON module
+  (`com.intellij.modules.json` for config schemas), and Marketplace plugin LSP4IJ
   (`com.redhat.devtools.lsp4ij` `0.30.3`). Version properties live in `gradle.properties`.
 - **Dynamic build metadata:** On every build, `build.gradle.kts` computes the current local
   `buildDatetime` (`yyyy-MM-dd HH:mm:ss z`) and patches `META-INF/plugin.xml` via `patchPluginXml`
@@ -55,9 +56,19 @@ All plugin sources live under `src/main/kotlin/org/fstarlang/rider/`:
   leaves (`FStarLexer`, `FStarTokenTypes`, `FStarParserDefinition`) so hover updates smoothly
   between symbols, configures line/block commenting (`FStarCommenter`), and exposes the bundled
   TextMate grammar (`FStarTextMateBundleProvider`).
+- `editor/` — provides F* editing ergonomics (`FStarTypedHandler` for `()`, `{}`, `[]`, `(| |)`,
+  `""`, and selection wrapping; `FStarBackspaceHandler` for empty-pair deletion;
+  `FStarEnterHandler` for F*-aware indentation and `(* ... *)` continuation), code folding
+  (`FStarFoldingBuilder`), the **Structure** tool window and `Cmd+F12` declaration outline
+  (`FStarStructureView`), live template context (`FStarLiveTemplateContext` with
+  `liveTemplates/FStar.xml` structural snippets and Unicode math shortcuts), and whole-file
+  formatting via `textDocument/rangeFormatting` (`FStarFormattingService`).
 - `lsp/` — integrates with LSP4IJ:
   - `FStarLanguageServerFactory` wires the connection provider, client, and custom server
     interface into LSP4IJ.
+  - `FStarPalDocumentMatcher` conditionally maps `.c` and `.h` files to `fstarLanguageServer`
+    (`languageId="c"`) only when an enclosing directory up to the project root contains
+    `pal.config.json`, leaving normal C/C++ projects untouched.
   - `FStarServerConnectionProvider` launches `node -r <stdio-shim.js> <main.js> --stdio` with the
     parent directories of `fstar.exe` and `node` prepended to `PATH`. If a Unix user points
     settings to a binary named `fstar` instead of `fstar.exe`, it creates a private
@@ -66,25 +77,35 @@ All plugin sources live under `src/main/kotlin/org/fstarlang/rider/`:
   - `FStarLanguageServer` and `FStarLspModels` declare the custom `$/fstar/*` JSON-RPC methods,
     status fragment kinds, and `fstarVSCodeAssistant` settings payload.
   - `FStarLanguageClient`, `FStarLspService`, and `FStarUriUtils` handle incoming `$/fstar/status`
-    notifications, answer `workspace/configuration` requests, and dispatch verification and hover
-    calls.
-- `verification/` — `FStarVerificationStateService` renders gutter icons and editor line markers
-  for verified, lax-verified, in-progress, and failed regions; `RangeInvalidationTracker` clears
-  stale markers when text is edited.
-- `ui/` — `FStarProofStateToolWindow` and `ProofStateParser` display tactic goals and proof state
-  in the right-hand **F\* Proof State** tool window; `FStarStatusBarWidget` shows solver progress
-  in the bottom status bar.
+    notifications, answer `workspace/configuration` requests, and dispatch verification, hover,
+    range formatting, and `$/fstar/getFStarExe` calls.
+- `verification/` — `FStarVerificationStateService` renders gutter icons, editor line tints, and
+  right-hand scrollbar stripes for verified, lax-verified, light-checked, in-progress, queued,
+  and failed regions (gating only `light-ok` behind `showLightCheckIcon`);
+  `RangeInvalidationTracker` clears stale markers when text is edited.
+- `ui/` — `FStarProofStateToolWindow` and `ProofStateParser` display tactic goals, cached
+  toolchain info, and proof state in the right-hand **F\* Proof State** tool window;
+  `FStarStatusBarWidget` shows solver progress and cached `fstar.exe` details in the bottom status
+  bar.
 - `actions/` — `FStarActions` registers the **Tools -> F\*** menu and editor context-menu actions
   (Verify to Cursor `Ctrl+.`, Lax-Verify to Cursor `Ctrl+Shift+.`, Verify Whole File
   `Ctrl+; Ctrl+V`, Cancel Current Verification `Ctrl+; Ctrl+X`, Restart Z3 / F* Solver
   `Ctrl+; Ctrl+C`, Restart F* Process `Ctrl+; Ctrl+.`, Kill All F* Processes
-  `Ctrl+; Ctrl+Shift+C`, and Switch to Translated F* File).
-- `settings/` — `FStarSettingsState` (stored in `fstar-rider-plugin.xml`), `FStarConfigurable`
-  (**Settings -> Languages & Frameworks -> F\***), and `FStarExecutableDetector`.
+  `Ctrl+; Ctrl+Shift+C`, Format File, Show F* Toolchain Info, and Switch to Translated F* File).
+- `settings/` — `FStarSettingsState` (app defaults in `fstar-rider-plugin.xml`),
+  `FStarProjectSettingsState` and `FStarProjectConfigurable` (per-project overrides in
+  `fstar-project-settings.xml` under **Settings -> Languages & Frameworks -> F\* -> Project
+  Overrides**), `FStarConfigurable`, `FStarExecutableDetector`, `FStarToolchainInfoService`,
+  `FStarConfigJsonSchemaProviderFactory` (bundled JSON Schemas for `*.fst.config.json` and
+  `pal.config.json`), and `FStarConfigFileWatcher` (VFS watcher offering a one-click
+  **Restart F\* Processes** notification when config files change).
 
-Tests live under `src/test/kotlin/org/fstarlang/rider/` and cover proof-state parsing, range
-invalidation, executable auto-detection, LSP JSON-RPC serialization, and an end-to-end stdio
-lifecycle test against the bundled `main.js` + `stdio-shim.js`.
+Tests live under `src/test/kotlin/org/fstarlang/rider/` and cover lexer/PSI boundaries, editor
+ergonomics, folding, Structure view extraction, live templates, visual status mapping and
+bottom-up `TextEdit` application, project settings/schemas, toolchain discovery, PAL document
+matching, proof-state parsing, range invalidation, executable auto-detection, LSP JSON-RPC
+serialization, and an end-to-end stdio integration test against the bundled `main.js` +
+`stdio-shim.js`.
 
 ## Prerequisites
 
