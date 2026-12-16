@@ -1,0 +1,22 @@
+{
+  "name": "fstar-textmate-bundle",
+  "displayName": "F*",
+  "version": "0.25.4",
+  "contributes": {
+    "languages": [
+      {
+        "id": "fstar",
+        "aliases": ["F*", "fstar"],
+        "extensions": [".fst", ".fsti"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "fstar",
+        "scopeName": "source.fst",
+        "path": "./syntaxes/fstar.tmLanguage.json"
+      }
+    ]
+  }
+}

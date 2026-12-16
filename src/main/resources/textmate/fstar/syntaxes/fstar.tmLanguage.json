@@ -1,0 +1,131 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "F*",
+	"patterns": [
+		{
+			"include": "#fstar"
+		}
+	],
+	"repository": {
+		"keywords": {
+			"patterns": [{
+				"name": "keyword.control.fstar",
+				"match": "\\b(attributes|noeq|unopteq|and|assert|begin|by|calc|class|default|decreases|effect|eliminate|else|end|ensures|exception|exists|false|friend|forall|fun|function|if|in|include|inline|inline_for_extraction|instance|introduce|irreducible|let|logic|match|returns|as|module|new|new_effect|layered_effect|polymonadic_bind|polymonadic_subcomp|noextract|of|open|opaque|private|quote|range_of|rec|reifiable|reify|reflectable|requires|set_range_of|sub_effect|synth|then|total|true|try|type|unfold|unfoldable|val|when|with)\\b"
+			}]
+		},
+		"strings": {
+			"name": "string.quoted.double.fstar",
+			"begin": "\"",
+			"end": "\"",
+			"patterns": [
+				{
+					"name": "constant.character.escape.fstar",
+					"match": "\\\\."
+				}
+			]
+		},
+		"characters": {
+			"patterns": [
+				{ "name": "string.quoted.single.fstar", "match": "'[^\\\\']'" },
+				{ "name": "string.quoted.single.fstar", "match": "'\\\\.'" }
+			]
+		},
+		"comments": {
+			"patterns": [
+				{
+					"name": "comment.line.fstar",
+					"match": "//.*"
+				},
+				{
+					"include": "#commentblock"
+				}
+			]
+		},
+		"escapehatch": {
+			"patterns": [
+				{
+					"name": "invalid.illegal.fstar",
+					"match": "\\b(admit|assume|magic|unsafe_coerce|assume_)\\b"
+				}
+			]
+		},
+		"commentblock": {
+			"patterns": [
+				{
+					"name": "comment.block.fstar",
+					"begin": "\\(\\*",
+					"beginCaptures" : {
+						"0" : {
+							"name": "punctuation.definition.comment.begin.fstar"
+						}
+					},
+					"end": "(\\*\\))",
+					"endCaptures": {
+						"1": {
+							"name": "punctuation.definition.comment.end.fstar"
+						}
+					},
+					"patterns" : [
+						{ 
+							"include": "#commentblock"
+						}		
+					]
+				}
+			]
+		},
+		"dsl": {
+			"patterns": [
+				{
+					"name": "meta.dsl.fstar",
+					"begin": "(#lang-pulse)\\b",
+					"captures": {
+						"1": {"name": "keyword.dsl.fstar"}
+					},
+					"patterns": [
+						{ "name": "keyword.control.fstar.pulse", "match": "\\b(mut|invariant|while|fn|parallel|each|rewrite|fold|atomic|ghost|with_invariants|opens|show_proof_state|preserves|unobservable|goto|label|return|continue|break)\\b" },
+						{ "include": "#fstar" }
+					],
+					"end": "(?=#lang-.*)"
+				},
+				{
+					"name": "meta.dsl.fstar",
+					"begin": "(#lang-fstar)\\b",
+					"captures": { "1": {"name": "keyword.dsl.fstar"} },
+					"patterns": [
+						{ "include": "#fstar" }
+					],
+					"end": "(?=#lang-.*)"
+				},
+				{
+					"name": "meta.dsl.fstar",
+					"match": "(#lang-\\w+)\\b",
+					"captures": { "1": {"name": "keyword.dsl.fstar"} }
+				}
+			]
+		},
+		"fstar": {
+			"patterns": [
+				{
+					"include": "#keywords"
+				},
+				{
+					"include": "#strings"
+				},
+				{
+					"include": "#characters"
+				},
+				{
+					"include": "#escapehatch"
+				},
+				{
+					"include": "#dsl"
+				},
+				{
+					"include": "#comments"
+				}
+			]
+		}
+	},
+	"scopeName": "source.fst"
+}
+

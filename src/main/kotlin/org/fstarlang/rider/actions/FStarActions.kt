@@ -1,0 +1,140 @@
+package org.fstarlang.rider.actions
+
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.project.DumbAware
+import com.redhat.devtools.lsp4ij.LSPIJUtils
+import org.fstarlang.rider.lsp.FStarLspService
+import org.fstarlang.rider.verification.FStarVerificationStateService
+
+abstract class FStarEditorAction : AnAction(), DumbAware {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
+
+    override fun update(e: AnActionEvent) {
+        val project = e.project
+        val editor = e.getData(CommonDataKeys.EDITOR)
+        val file = e.getData(CommonDataKeys.VIRTUAL_FILE)
+            ?: editor?.document?.let { FileDocumentManager.getInstance().getFile(it) }
+        e.presentation.isEnabledAndVisible =
+            project != null && editor != null && FStarVerificationStateService.isFStarFile(file)
+    }
+
+    protected fun resolveFile(e: AnActionEvent) =
+        e.getData(CommonDataKeys.VIRTUAL_FILE)
+            ?: e.getData(CommonDataKeys.EDITOR)?.document?.let { FileDocumentManager.getInstance().getFile(it) }
+}
+
+/** Sends `$/fstar/verifyToPosition` with `lax = false`. */
+class VerifyToCursorAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+        val file = resolveFile(e) ?: return
+        val pos = editor.caretModel.logicalPosition
+        FStarLspService.getInstance(project).verifyToPosition(file, pos.line, pos.column, lax = false)
+    }
+}
+
+/** Sends `$/fstar/verifyToPosition` with `lax = true`. */
+class LaxVerifyToCursorAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+        val file = resolveFile(e) ?: return
+        val pos = editor.caretModel.logicalPosition
+        FStarLspService.getInstance(project).verifyToPosition(file, pos.line, pos.column, lax = true)
+    }
+}
+
+/** Sends `$/fstar/verifyAll`. */
+class VerifyWholeFileAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val file = resolveFile(e) ?: return
+        FStarLspService.getInstance(project).verifyAll(file)
+    }
+}
+
+/** Sends `$/fstar/killAndRestartSolver` (kills Z3 subprocess and restarts solver, keeping verified prefix). */
+class RestartSolverAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val file = resolveFile(e) ?: return
+        FStarVerificationStateService.getInstance(project).handleCancelRequested(file)
+        FStarLspService.getInstance(project).killAndRestartSolver(file)
+    }
+}
+
+/**
+ * Cancels the current verification on the active F* buffer by killing the active Z3 solver
+ * subprocess (`$/fstar/killAndRestartSolver`) and immediately clearing in-progress highlighters
+ * while keeping previously verified fragments intact.
+ */
+class CancelVerificationAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val file = resolveFile(e) ?: return
+        FStarVerificationStateService.getInstance(project).handleCancelRequested(file)
+        FStarLspService.getInstance(project).killAndRestartSolver(file)
+    }
+}
+
+/** Sends `$/fstar/restart` to fully respawn F* processes for the current document. */
+class RestartFStarProcessAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val file = resolveFile(e) ?: return
+        FStarVerificationStateService.getInstance(project).handleDocumentRestarted(file)
+        FStarLspService.getInstance(project).restartDocument(file)
+    }
+}
+
+/** Sends `$/fstar/killAll` to terminate all F* processes across all open documents. */
+class KillAllFStarProcessesAction : AnAction(), DumbAware {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
+
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        FStarVerificationStateService.getInstance(project).handleKillAll()
+        FStarLspService.getInstance(project).killAll()
+    }
+}
+
+/** Sends `$/fstar/getTranslatedFst` (PAL C/H -> generated `.fst`) and jumps to the mapped location. */
+class SwitchToTranslatedFstAction : AnAction(), DumbAware {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
+
+    override fun update(e: AnActionEvent) {
+        val project = e.project
+        val editor = e.getData(CommonDataKeys.EDITOR)
+        val file = e.getData(CommonDataKeys.VIRTUAL_FILE)
+        val ext = file?.extension?.lowercase()
+        e.presentation.isEnabledAndVisible = project != null && editor != null && (ext == "c" || ext == "h" || ext == "fst" || ext == "fsti")
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+        val file = e.getData(CommonDataKeys.VIRTUAL_FILE) ?: return
+        val pos = editor.caretModel.logicalPosition
+        FStarLspService.getInstance(project)
+            .getTranslatedFst(file, pos.line, pos.column)
+            .thenAccept { response ->
+                if (response != null && response.uri.isNotBlank()) {
+                    ApplicationManager.getApplication().invokeLater {
+                        if (!project.isDisposed) {
+                            LSPIJUtils.openInEditor(response.uri, response.position, true, project)
+                        }
+                    }
+                }
+            }
+    }
+}

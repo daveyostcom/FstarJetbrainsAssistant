@@ -1,0 +1,170 @@
+<idea-plugin>
+    <id>org.fstarlang.fstar</id>
+    <name>FStar Language Support</name>
+    <vendor>Dave Yost</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.textmate</depends>
+    <depends>com.redhat.devtools.lsp4ij</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- File Type & Language Registration (distinct from F# .fs/.fsi/.fsx) -->
+        <fileType
+            name="F*"
+            implementationClass="org.fstarlang.rider.lang.FStarFileType"
+            fieldName="INSTANCE"
+            language="FStar"
+            extensions="fst;fsti"/>
+
+        <!-- Per-token PSI tree so EditorMouseHoverPopupManager updates hover across symbols -->
+        <lang.parserDefinition
+            language="FStar"
+            implementationClass="org.fstarlang.rider.lang.FStarParserDefinition"/>
+
+        <!-- Bundled TextMate grammar & language configuration from fstar-vscode-assistant -->
+        <textmate.bundleProvider
+            implementation="org.fstarlang.rider.lang.FStarTextMateBundleProvider"/>
+
+        <editorHighlighterProvider
+            filetype="F*"
+            implementationClass="org.jetbrains.plugins.textmate.language.syntax.highlighting.TextMateEditorHighlighterProvider"/>
+
+        <lang.syntaxHighlighterFactory
+            language="FStar"
+            implementationClass="org.jetbrains.plugins.textmate.language.syntax.highlighting.TextMateSyntaxHighlighterFactory"/>
+
+        <braceMatcher
+            filetype="F*"
+            implementationClass="org.jetbrains.plugins.textmate.editor.TextMateBraceMatcher"/>
+
+        <lang.commenter
+            language="FStar"
+            implementationClass="org.fstarlang.rider.lang.FStarCommenter"/>
+
+        <!-- Status Bar Widget -->
+        <statusBarWidgetFactory
+            id="FStarSolverStatusWidget"
+            implementation="org.fstarlang.rider.ui.FStarStatusBarWidgetFactory"/>
+
+        <!-- Proof State / Goal Side Tool Window -->
+        <toolWindow
+            id="F* Proof State"
+            anchor="right"
+            icon="/icons/fstarToolWindow.svg"
+            factoryClass="org.fstarlang.rider.ui.FStarProofStateToolWindowFactory"/>
+
+        <!-- Settings -> Languages & Frameworks -> F* -->
+        <applicationConfigurable
+            parentId="language"
+            id="org.fstarlang.rider.settings"
+            displayName="F*"
+            instance="org.fstarlang.rider.settings.FStarConfigurable"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+        <server
+            id="fstarLanguageServer"
+            name="F* Language Server (fstar-vscode-assistant)"
+            icon="/icons/fstar.svg"
+            factoryClass="org.fstarlang.rider.lsp.FStarLanguageServerFactory"
+            singleton="true">
+            <description><![CDATA[
+                Integrates the Node.js F* language server from <code>fstar-vscode-assistant</code>
+                with full support for custom <code>$/fstar/*</code> verification commands and live status markers.
+            ]]></description>
+        </server>
+
+        <fileNamePatternMapping
+            serverId="fstarLanguageServer"
+            patterns="*.fst;*.fsti"
+            languageId="fstar"/>
+
+        <languageMapping
+            serverId="fstarLanguageServer"
+            language="FStar"
+            languageId="fstar"/>
+
+        <fileTypeMapping
+            serverId="fstarLanguageServer"
+            fileType="F*"
+            languageId="fstar"/>
+    </extensions>
+
+    <actions>
+        <group id="FStar.ActionGroup" text="F*" description="F* verification and solver commands" popup="true" icon="/icons/fstar.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+
+            <action
+                id="FStar.VerifyToCursor"
+                class="org.fstarlang.rider.actions.VerifyToCursorAction"
+                text="Verify to Cursor"
+                description="Verify the F* buffer up to the current cursor position ($/fstar/verifyToPosition)"
+                icon="/icons/checked.svg">
+                <keyboard-shortcut keymap="$default" first-keystroke="control PERIOD"/>
+            </action>
+
+            <action
+                id="FStar.LaxVerifyToCursor"
+                class="org.fstarlang.rider.actions.LaxVerifyToCursorAction"
+                text="Lax-Verify to Cursor"
+                description="Lax-verify the F* buffer up to the current cursor position ($/fstar/verifyToPosition, lax=true)"
+                icon="/icons/laxcheck.svg">
+                <keyboard-shortcut keymap="$default" first-keystroke="control shift PERIOD"/>
+            </action>
+
+            <action
+                id="FStar.VerifyWholeFile"
+                class="org.fstarlang.rider.actions.VerifyWholeFileAction"
+                text="Verify Whole File"
+                description="Verify the entire active F* file ($/fstar/verifyAll)"
+                icon="/icons/checked.svg">
+                <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control V"/>
+            </action>
+
+            <separator/>
+
+            <action
+                id="FStar.CancelVerification"
+                class="org.fstarlang.rider.actions.CancelVerificationAction"
+                text="Cancel Current Verification"
+                description="Cancel in-progress F* verification and restart the active Z3 solver while keeping verified fragments"
+                icon="/icons/failed.svg">
+                <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control X"/>
+            </action>
+
+            <action
+                id="FStar.RestartSolver"
+                class="org.fstarlang.rider.actions.RestartSolverAction"
+                text="Restart Z3 / F* Solver"
+                description="Kill active Z3 subprocess and restart the F* solver preserving verified prefix ($/fstar/killAndRestartSolver)"
+                icon="/icons/hourglass.svg">
+                <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control C"/>
+            </action>
+
+            <action
+                id="FStar.RestartProcess"
+                class="org.fstarlang.rider.actions.RestartFStarProcessAction"
+                text="Restart F* Process"
+                description="Restart all F* processes for the current document ($/fstar/restart)">
+                <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control PERIOD"/>
+            </action>
+
+            <action
+                id="FStar.KillAll"
+                class="org.fstarlang.rider.actions.KillAllFStarProcessesAction"
+                text="Kill All F* Processes"
+                description="Terminate all F* processes across all open documents ($/fstar/killAll)">
+                <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control shift C"/>
+            </action>
+
+            <separator/>
+
+            <action
+                id="FStar.SwitchToTranslatedFst"
+                class="org.fstarlang.rider.actions.SwitchToTranslatedFstAction"
+                text="Switch to Translated F* File"
+                description="Jump from a PAL C/header position to the translated F* source ($/fstar/getTranslatedFst)"/>
+        </group>
+    </actions>
+</idea-plugin>
