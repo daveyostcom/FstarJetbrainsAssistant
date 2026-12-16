@@ -1,4 +1,4 @@
-# FstarJetbrainsSupport tutorial
+# FstarJetbrainsAssistant tutorial
 
 Hands-on walkthrough of every feature in the JetBrains Rider F* plugin (`org.fstarlang.fstar`)
 using `examples/Playground.fsti` and `examples/Playground.fst`. All examples are tested against
@@ -8,10 +8,10 @@ using `examples/Playground.fsti` and `examples/Playground.fst`. All examples are
 
 Confirm the plugin and toolchain are active in Rider:
 
-- Open **Settings -> Plugins** and confirm **FstarJetbrainsSupport** (`Dave Yost`) and **LSP4IJ**
+- Open **Settings -> Plugins** and confirm **FstarJetbrainsAssistant** (`Dave Yost`) and **LSP4IJ**
   are installed and enabled, and that bundled **TextMate Bundles** is enabled.
   - On Rider 2026.3+, a yellow **Cannot update plugin** notification (*Unable to identify where
-    FstarJetbrainsSupport was installed from*) is expected for locally installed plugins and does
+    FstarJetbrainsAssistant was installed from*) is expected for locally installed plugins and does
     not affect plugin loading. Click **Choose where to get updates from** to disable update checks
     for it, or dismiss the notification.
 - Open **Settings -> Languages & Frameworks -> F\*** and verify:

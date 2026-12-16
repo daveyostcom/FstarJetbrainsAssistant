@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://fstar-lang.org/schemas/fst-config.schema.json",
   "title": "F* Project Configuration (*.fst.config.json)",
-  "description": "Configuration file for fstar-vscode-assistant and FstarJetbrainsSupport specifying the F* executable, compiler flags, include directories, and working directory.",
+  "description": "Configuration file for fstar-vscode-assistant and FstarJetbrainsAssistant specifying the F* executable, compiler flags, include directories, and working directory.",
   "type": "object",
   "properties": {
     "fstar_exe": {

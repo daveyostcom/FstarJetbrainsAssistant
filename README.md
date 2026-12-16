@@ -1,4 +1,4 @@
-# FstarJetbrainsSupport
+# FstarJetbrainsAssistant
 
 JetBrains Rider plugin (`org.fstarlang.fstar`) providing F* (`.fst` and `.fsti`) language support,
 TextMate syntax highlighting, incremental verification, gutter verification markers, a live tactic
@@ -28,8 +28,8 @@ The plugin is a Kotlin/JVM IntelliJ Platform project configured in `build.gradle
 ### Bundled `fstar-vscode-assistant` assets
 
 `prepareSandbox` in `build.gradle.kts` copies two resource directories into the root of the plugin
-distribution zip (`FstarJetbrainsSupport/fstar-lsp/` and
-`FstarJetbrainsSupport/textmate/fstar/`):
+distribution zip (`FstarJetbrainsAssistant/fstar-lsp/` and
+`FstarJetbrainsAssistant/textmate/fstar/`):
 
 - `src/main/resources/fstar-lsp/main.js` — standalone esbuild bundle of `fstar-vscode-assistant`
   v0.25.4 (`lspserver/out/main.js`), with all npm dependencies inlined into a single file.
@@ -43,7 +43,7 @@ distribution zip (`FstarJetbrainsSupport/fstar-lsp/` and
 
 At runtime, `FStarResourceLocator` loads these files directly from the installed plugin directory.
 During development or unit tests when no installed plugin directory exists, it extracts them from
-classpath resources into `<Rider-system-dir>/FstarJetbrainsSupport/<version>/`.
+classpath resources into `<Rider-system-dir>/FstarJetbrainsAssistant/<version>/`.
 
 ### Kotlin source layout
 
@@ -143,7 +143,7 @@ serialization, and an end-to-end stdio integration test against the bundled `mai
 Run these commands from the repository root (`/Users/yost/p/dev/fstarplugin`):
 
 ```sh
-# Build the installable plugin zip -> build/distributions/FstarJetbrainsSupport-1.0.0.zip
+# Build the installable plugin zip -> build/distributions/FstarJetbrainsAssistant-1.0.0.zip
 ./gradlew buildPlugin
 
 # Rebuild using cached dependencies only (faster; skip remote repo checks)
@@ -167,7 +167,7 @@ Notes when rebuilding:
 - **Build timestamp:** Every `./gradlew buildPlugin` run updates the `Build time:` timestamp
   written into `META-INF/plugin.xml`.
 - **Version bumps:** Edit `pluginVersion` in `gradle.properties` to cut a new release version; the
-  output zip name changes to `build/distributions/FstarJetbrainsSupport-<pluginVersion>.zip`.
+  output zip name changes to `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip`.
 - **Build duration:** `buildPlugin` runs `buildSearchableOptions`, which launches a brief headless
   Rider process to index Settings labels, so a full plugin build typically takes ~30–60 seconds.
 - **Sandboxed testing (`runIde`):** `./gradlew runIde` uses `.intellijPlatform/sandbox/` and does
@@ -178,7 +178,7 @@ Notes when rebuilding:
 ### Installing through Rider UI
 
 - Open **Settings -> Plugins**, click the **Gear icon**, and select **Install Plugin from Disk...**
-- Choose `build/distributions/FstarJetbrainsSupport-1.0.0.zip` (or the zip matching your updated
+- Choose `build/distributions/FstarJetbrainsAssistant-1.0.0.zip` (or the zip matching your updated
   `pluginVersion`).
 - Click **Apply** or **OK** so Rider finishes staging the plugin (installing over an existing
   version of `org.fstarlang.fstar` replaces the previous copy).
@@ -189,14 +189,14 @@ Notes when rebuilding:
 ```sh
 RIDER_PLUGINS="$HOME/Library/Application Support/JetBrains/Rider2026.3/plugins"
 mkdir -p "$RIDER_PLUGINS"
-rm -rf "$RIDER_PLUGINS/FstarJetbrainsSupport" "$RIDER_PLUGINS/fstar-rider-plugin"
-unzip -q build/distributions/FstarJetbrainsSupport-1.0.0.zip -d "$RIDER_PLUGINS"
+rm -rf "$RIDER_PLUGINS/FstarJetbrainsAssistant" "$RIDER_PLUGINS/FstarJetbrainsSupport" "$RIDER_PLUGINS/fstar-rider-plugin"
+unzip -q build/distributions/FstarJetbrainsAssistant-1.0.0.zip -d "$RIDER_PLUGINS"
 ```
 
 - Replace `Rider2026.3` in `RIDER_PLUGINS` if you run a different Rider release (you can check the
   exact `idea.plugins.path` line near startup in
   `~/Library/Logs/JetBrains/Rider<version>/idea.log`).
-- Deleting `$RIDER_PLUGINS/FstarJetbrainsSupport` before unzipping prevents leftover JARs or assets
+- Deleting `$RIDER_PLUGINS/FstarJetbrainsAssistant` before unzipping prevents leftover JARs or assets
   from an older build from remaining in the plugin directory.
 - Quit and relaunch Rider after unpacking so it picks up the updated plugin.
 
@@ -354,7 +354,7 @@ still match:
     `hoverProvider`, `definitionProvider`, `documentRangeFormattingProvider`, and
     `completionProvider`).
 - Run `./gradlew buildPlugin` (or `./gradlew buildPlugin --offline`) to produce
-  `build/distributions/FstarJetbrainsSupport-<pluginVersion>.zip`.
+  `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip`.
 - Re-install the rebuilt zip into Rider (using either install method above) and restart Rider.
 - Open a `.fst` file in Rider and smoke-test:
   - TextMate syntax highlighting and block/line commenting.

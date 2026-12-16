@@ -201,7 +201,7 @@ class FStarBundledServerIntegrationTest {
             }
 
             val rootUri = workspaceRoot.toUri().toString()
-            val rootName = workspaceRoot.fileName?.toString() ?: "FstarJetbrainsSupport"
+            val rootName = workspaceRoot.fileName?.toString() ?: "FstarJetbrainsAssistant"
             writeLspFrame(
                 out,
                 """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":${FStarJsonCodec.gson.toJson(rootUri)},"capabilities":{"workspace":{"configuration":true,"workspaceFolders":true}},"workspaceFolders":[{"uri":${FStarJsonCodec.gson.toJson(rootUri)},"name":${FStarJsonCodec.gson.toJson(rootName)}}]}}""",

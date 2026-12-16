@@ -59,7 +59,7 @@ object FStarResourceLocator {
 
     private fun extractResources(resourceRoot: String, relativeFiles: List<String>): Path {
         val version = PluginManagerCore.getPlugin(FStarPluginConstants.PLUGIN_ID)?.version ?: "dev"
-        val targetRoot = Path.of(PathManager.getSystemPath(), "FstarJetbrainsSupport", version, resourceRoot)
+        val targetRoot = Path.of(PathManager.getSystemPath(), "FstarJetbrainsAssistant", version, resourceRoot)
         for (rel in relativeFiles) {
             val targetFile = targetRoot.resolve(rel)
             if (Files.isRegularFile(targetFile) && Files.size(targetFile) > 0) {

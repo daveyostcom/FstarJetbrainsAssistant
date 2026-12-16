@@ -90,7 +90,7 @@ class FStarServerConnectionProvider(private val project: Project) : OSProcessStr
      */
     private fun ensureFStarExeSymlinkDir(targetBinary: Path): Path? {
         return runCatching {
-            val shimDir = Path.of(PathManager.getSystemPath(), "FstarJetbrainsSupport", "fstar-bin-shim")
+            val shimDir = Path.of(PathManager.getSystemPath(), "FstarJetbrainsAssistant", "fstar-bin-shim")
             Files.createDirectories(shimDir)
             val linkPath = shimDir.resolve("fstar.exe")
             if (Files.exists(linkPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
