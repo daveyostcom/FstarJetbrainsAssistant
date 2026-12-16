@@ -41,6 +41,20 @@
             language="FStar"
             implementationClass="org.fstarlang.rider.lang.FStarCommenter"/>
 
+        <!-- Core F* editor ergonomics: auto-close/surround pairs, Enter indentation, folding -->
+        <typedHandler
+            implementation="org.fstarlang.rider.editor.FStarTypedHandler"/>
+
+        <backspaceHandlerDelegate
+            implementation="org.fstarlang.rider.editor.FStarBackspaceHandler"/>
+
+        <enterHandlerDelegate
+            implementation="org.fstarlang.rider.editor.FStarEnterHandler"/>
+
+        <lang.foldingBuilder
+            language="FStar"
+            implementationClass="org.fstarlang.rider.editor.FStarFoldingBuilder"/>
+
         <!-- Status Bar Widget -->
         <statusBarWidgetFactory
             id="FStarSolverStatusWidget"
