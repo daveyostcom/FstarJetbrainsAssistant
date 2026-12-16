@@ -6,6 +6,8 @@ proof-state tool window, and solver status bar integration.
 
 Built by Antigravity (Google DeepMind) for Dave Yost.
 
+Repository: https://github.com/daveyostcom/FstarJetbrainsAssistant
+
 ## How the plugin was built
 
 The plugin is a Kotlin/JVM IntelliJ Platform project configured in `build.gradle.kts` and
