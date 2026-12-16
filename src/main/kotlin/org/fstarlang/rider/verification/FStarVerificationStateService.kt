@@ -266,14 +266,17 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
 
         for (fragment in snapshot.fragments) {
             val kind = fragment.statusKind ?: continue
-            if ((kind == FStarStatusKind.LAX_OK || kind == FStarStatusKind.LIGHT_OK) && !showLightCheck) {
+            if (!shouldRenderFragment(kind, showLightCheck)) {
                 continue
             }
 
             val offsets = computeOffsets(document, fragment) ?: continue
             val (startOffset, endOffset, startLine, endLine) = offsets
+            val visual = visualFor(kind)
 
-            val bgAttrs = backgroundAttributesFor(kind)
+            val bgAttrs = TextAttributes().apply {
+                backgroundColor = visual.backgroundColor
+            }
             if (startOffset < endOffset) {
                 val rangeHighlighter = markupModel.addRangeHighlighter(
                     startOffset,
@@ -282,11 +285,12 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
                     bgAttrs,
                     HighlighterTargetArea.EXACT_RANGE,
                 )
+                rangeHighlighter.setErrorStripeMarkColor(visual.errorStripeColor)
                 created.add(rangeHighlighter)
             }
 
-            val gutterRenderer = gutterRendererFor(kind)
-            if (gutterRenderer != null && gutterLinesRendered < MAX_GUTTER_LINES_PER_EDITOR) {
+            val gutterRenderer = FStarGutterIconRenderer(visual.icon, visual.tooltip)
+            if (gutterLinesRendered < MAX_GUTTER_LINES_PER_EDITOR) {
                 val continuousBar = kind == FStarStatusKind.OK ||
                     kind == FStarStatusKind.LAX_OK ||
                     kind == FStarStatusKind.LIGHT_OK ||
@@ -361,29 +365,6 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
         return FragmentOffsets(startOffset, endOffset, startLine, effectiveEndLine)
     }
 
-    private fun backgroundAttributesFor(kind: FStarStatusKind): TextAttributes {
-        val color: Color = when (kind) {
-            FStarStatusKind.OK -> OK_BG
-            FStarStatusKind.LAX_OK, FStarStatusKind.LIGHT_OK -> LAX_BG
-            FStarStatusKind.IN_PROGRESS -> IN_PROGRESS_BG
-            FStarStatusKind.STARTED -> STARTED_BG
-            FStarStatusKind.FAILED, FStarStatusKind.LIGHT_FAILED -> FAILED_BG
-        }
-        return TextAttributes().apply {
-            backgroundColor = color
-        }
-    }
-
-    private fun gutterRendererFor(kind: FStarStatusKind): GutterIconRenderer? = when (kind) {
-        FStarStatusKind.OK -> FStarGutterIconRenderer(FStarIcons.CHECKED, "F*: Verified")
-        FStarStatusKind.LAX_OK, FStarStatusKind.LIGHT_OK ->
-            FStarGutterIconRenderer(FStarIcons.LAX_CHECKED, "F*: Lax-verified (admit SMT queries)")
-        FStarStatusKind.IN_PROGRESS -> FStarGutterIconRenderer(FStarIcons.IN_PROGRESS, "F*: Verifying...")
-        FStarStatusKind.STARTED -> FStarGutterIconRenderer(FStarIcons.STARTED, "F*: Queued for verification")
-        FStarStatusKind.FAILED, FStarStatusKind.LIGHT_FAILED ->
-            FStarGutterIconRenderer(FStarIcons.FAILED, "F*: Verification failed")
-    }
-
     override fun dispose() {
         val editors = editorHighlighters.keys.toList()
         for (editor in editors) {
@@ -392,15 +373,88 @@ class FStarVerificationStateService(private val project: Project) : Disposable {
         tracker.clearAll()
     }
 
+    data class StatusVisual(
+        val backgroundColor: Color,
+        val errorStripeColor: Color,
+        val icon: Icon,
+        val tooltip: String,
+    )
+
     companion object {
         private const val HIGHLIGHTER_LAYER: Int = HighlighterLayer.SELECTION - 100
         private const val MAX_GUTTER_LINES_PER_EDITOR: Int = 2000
 
         private val OK_BG = JBColor(Color(0, 176, 80, 18), Color(0, 176, 80, 26))
         private val LAX_BG = JBColor(Color(0, 176, 240, 16), Color(0, 176, 240, 24))
+        private val LIGHT_OK_BG = JBColor(Color(79, 195, 247, 14), Color(79, 195, 247, 20))
         private val IN_PROGRESS_BG = JBColor(Color(212, 167, 44, 28), Color(212, 167, 44, 38))
         private val STARTED_BG = JBColor(Color(158, 158, 158, 16), Color(158, 158, 158, 24))
         private val FAILED_BG = JBColor(Color(229, 57, 53, 20), Color(229, 57, 53, 32))
+        private val LIGHT_FAILED_BG = JBColor(Color(239, 83, 80, 16), Color(239, 83, 80, 26))
+
+        private val OK_STRIPE = JBColor(Color(0, 176, 80), Color(46, 204, 113))
+        private val LAX_STRIPE = JBColor(Color(0, 176, 240), Color(56, 189, 248))
+        private val LIGHT_OK_STRIPE = JBColor(Color(79, 195, 247), Color(125, 211, 252))
+        private val IN_PROGRESS_STRIPE = JBColor(Color(212, 167, 44), Color(234, 179, 8))
+        private val STARTED_STRIPE = JBColor(Color(158, 158, 158), Color(148, 163, 184))
+        private val FAILED_STRIPE = JBColor(Color(229, 57, 53), Color(248, 113, 113))
+        private val LIGHT_FAILED_STRIPE = JBColor(Color(239, 83, 80), Color(252, 165, 165))
+
+        /**
+         * Gates only background `light-ok` fragments behind [showLightCheckIcon], keeping
+         * explicit `lax-ok` (`Lax-Verify to Cursor`) markers always visible.
+         */
+        fun shouldRenderFragment(kind: FStarStatusKind, showLightCheckIcon: Boolean): Boolean {
+            if (kind == FStarStatusKind.LIGHT_OK && !showLightCheckIcon) {
+                return false
+            }
+            return true
+        }
+
+        fun visualFor(kind: FStarStatusKind): StatusVisual = when (kind) {
+            FStarStatusKind.OK -> StatusVisual(
+                backgroundColor = OK_BG,
+                errorStripeColor = OK_STRIPE,
+                icon = FStarIcons.CHECKED,
+                tooltip = "F*: Verified",
+            )
+            FStarStatusKind.LAX_OK -> StatusVisual(
+                backgroundColor = LAX_BG,
+                errorStripeColor = LAX_STRIPE,
+                icon = FStarIcons.LAX_CHECKED,
+                tooltip = "F*: Lax-verified (admit SMT queries)",
+            )
+            FStarStatusKind.LIGHT_OK -> StatusVisual(
+                backgroundColor = LIGHT_OK_BG,
+                errorStripeColor = LIGHT_OK_STRIPE,
+                icon = FStarIcons.LIGHT_CHECKED,
+                tooltip = "F*: Light-checked (flycheck)",
+            )
+            FStarStatusKind.IN_PROGRESS -> StatusVisual(
+                backgroundColor = IN_PROGRESS_BG,
+                errorStripeColor = IN_PROGRESS_STRIPE,
+                icon = FStarIcons.IN_PROGRESS,
+                tooltip = "F*: Verifying...",
+            )
+            FStarStatusKind.STARTED -> StatusVisual(
+                backgroundColor = STARTED_BG,
+                errorStripeColor = STARTED_STRIPE,
+                icon = FStarIcons.STARTED,
+                tooltip = "F*: Queued for verification",
+            )
+            FStarStatusKind.FAILED -> StatusVisual(
+                backgroundColor = FAILED_BG,
+                errorStripeColor = FAILED_STRIPE,
+                icon = FStarIcons.FAILED,
+                tooltip = "F*: Verification failed",
+            )
+            FStarStatusKind.LIGHT_FAILED -> StatusVisual(
+                backgroundColor = LIGHT_FAILED_BG,
+                errorStripeColor = LIGHT_FAILED_STRIPE,
+                icon = FStarIcons.LIGHT_FAILED,
+                tooltip = "F*: Light-check failed",
+            )
+        }
 
         fun isFStarFile(file: VirtualFile?): Boolean {
             if (file == null || file.isDirectory) return false

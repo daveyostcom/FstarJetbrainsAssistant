@@ -5,9 +5,12 @@ import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.DumbAware
 import com.redhat.devtools.lsp4ij.LSPIJUtils
+import org.eclipse.lsp4j.Position
+import org.fstarlang.rider.editor.FStarTextEditApplier
 import org.fstarlang.rider.lsp.FStarLspService
 import org.fstarlang.rider.verification.FStarVerificationStateService
 
@@ -105,6 +108,33 @@ class KillAllFStarProcessesAction : AnAction(), DumbAware {
         val project = e.project ?: return
         FStarVerificationStateService.getInstance(project).handleKillAll()
         FStarLspService.getInstance(project).killAll()
+    }
+}
+
+/** Formats the full active F* buffer via `textDocument/rangeFormatting`. */
+class FormatFStarFileAction : FStarEditorAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+        val file = resolveFile(e) ?: return
+        val document = editor.document
+        val endPos = FStarTextEditApplier.fullDocumentEndPosition(document.charsSequence)
+        val tabSize = editor.settings.getTabSize(project).coerceAtLeast(1)
+        val insertSpaces = !editor.settings.isUseTabCharacter(project)
+
+        FStarLspService.getInstance(project)
+            .formatRange(file, Position(0, 0), endPos, tabSize, insertSpaces)
+            .thenAccept { edits ->
+                if (!edits.isNullOrEmpty()) {
+                    ApplicationManager.getApplication().invokeLater {
+                        if (!project.isDisposed && !editor.isDisposed) {
+                            WriteCommandAction.runWriteCommandAction(project, "Format F* File", null, {
+                                FStarTextEditApplier.applyEditsToDocument(document, edits)
+                            })
+                        }
+                    }
+                }
+            }
     }
 }
 

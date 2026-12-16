@@ -67,6 +67,11 @@
             contextId="FSTAR"
             implementation="org.fstarlang.rider.editor.FStarLiveTemplateContext"/>
 
+        <!-- Whole-file formatting via textDocument/rangeFormatting (ordered after LSP4IJ range formatter) -->
+        <formattingService
+            implementation="org.fstarlang.rider.editor.FStarFormattingService"
+            order="last"/>
+
         <!-- Status Bar Widget -->
         <statusBarWidgetFactory
             id="FStarSolverStatusWidget"
@@ -185,6 +190,12 @@
             </action>
 
             <separator/>
+
+            <action
+                id="FStar.FormatFile"
+                class="org.fstarlang.rider.actions.FormatFStarFileAction"
+                text="Format File"
+                description="Format the entire active F* file via textDocument/rangeFormatting"/>
 
             <action
                 id="FStar.SwitchToTranslatedFst"

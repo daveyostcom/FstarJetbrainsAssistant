@@ -27,6 +27,9 @@ object FStarIcons {
     val LAX_CHECKED: Icon = IconLoader.getIcon("/icons/laxcheck.svg", FStarIcons::class.java)
 
     @JvmField
+    val LIGHT_CHECKED: Icon = IconLoader.getIcon("/icons/lightcheck.svg", FStarIcons::class.java)
+
+    @JvmField
     val IN_PROGRESS: Icon = IconLoader.getIcon("/icons/hourglass.svg", FStarIcons::class.java)
 
     @JvmField
@@ -34,4 +37,7 @@ object FStarIcons {
 
     @JvmField
     val FAILED: Icon = IconLoader.getIcon("/icons/failed.svg", FStarIcons::class.java)
+
+    @JvmField
+    val LIGHT_FAILED: Icon = IconLoader.getIcon("/icons/lightfailed.svg", FStarIcons::class.java)
 }

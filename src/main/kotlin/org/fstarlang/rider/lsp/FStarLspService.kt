@@ -7,10 +7,14 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.redhat.devtools.lsp4ij.LanguageServerManager
 import org.eclipse.lsp4j.DidChangeConfigurationParams
+import org.eclipse.lsp4j.DocumentRangeFormattingParams
+import org.eclipse.lsp4j.FormattingOptions
 import org.eclipse.lsp4j.Hover
 import org.eclipse.lsp4j.HoverParams
 import org.eclipse.lsp4j.Position
+import org.eclipse.lsp4j.Range
 import org.eclipse.lsp4j.TextDocumentIdentifier
+import org.eclipse.lsp4j.TextEdit
 import org.fstarlang.rider.FStarPluginConstants
 import org.fstarlang.rider.settings.FStarSettingsState
 import java.util.concurrent.CompletableFuture
@@ -70,6 +74,42 @@ class FStarLspService(private val project: Project) {
         return requestFStarServer { server ->
             server.getFStarExe(GetFStarExeParams(uri))
         }
+    }
+
+    /**
+     * Requests `textDocument/rangeFormatting` from the F* language server.
+     * `fstar-vscode-assistant` advertises `documentRangeFormattingProvider: true` only, so
+     * whole-file formatting sends the full document range `(0, 0)..(lastLine, lastCol)`.
+     */
+    fun formatRange(
+        file: VirtualFile,
+        startPos: Position,
+        endPos: Position,
+        tabSize: Int = 2,
+        insertSpaces: Boolean = true,
+    ): CompletableFuture<List<TextEdit>?> {
+        if (project.isDisposed) return CompletableFuture.completedFuture(null)
+        val manager = LanguageServerManager.getInstance(project)
+        val uri = FStarUriUtils.toLspUri(file)
+        val params = DocumentRangeFormattingParams(
+            TextDocumentIdentifier(uri),
+            FormattingOptions(tabSize, insertSpaces),
+            Range(startPos, endPos),
+        )
+        return manager.getLanguageServer(FStarPluginConstants.LANGUAGE_SERVER_ID)
+            .thenCompose { item ->
+                if (item == null) {
+                    CompletableFuture.completedFuture<List<TextEdit>?>(null)
+                } else {
+                    item.initializedServer.thenCompose { ls ->
+                        ls.textDocumentService.rangeFormatting(params)
+                    }
+                }
+            }
+            .exceptionally { e ->
+                logger.warn("F* rangeFormatting request failed for $uri", e)
+                null
+            }
     }
 
     fun queryHover(file: VirtualFile, line: Int, column: Int): CompletableFuture<Hover?> {

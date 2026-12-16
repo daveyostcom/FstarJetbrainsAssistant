@@ -297,9 +297,21 @@ class FStarBundledServerIntegrationTest {
             assertTrue("Expected no JSON-RPC error on blank-line hover", !blankHover.has("error"))
             assertTrue("Expected null result on blank-line hover", !blankHover.has("result") || blankHover["result"].isJsonNull)
 
+            // 5. Range formatting over a declaration returns a valid JSON-RPC TextEdit array without error
+            writeLspFrame(
+                out,
+                """{"jsonrpc":"2.0","id":5,"method":"textDocument/rangeFormatting","params":{"textDocument":{"uri":${FStarJsonCodec.gson.toJson(docUri)}},"range":{"start":{"line":9,"character":0},"end":{"line":11,"character":0}},"options":{"tabSize":2,"insertSpaces":true}}}""",
+            )
+            val formatResp = awaitResponse(5, timeoutMs = 20_000L)
+            assertTrue("Expected no JSON-RPC error on rangeFormatting, got: $formatResp", !formatResp.has("error"))
+            assertTrue(
+                "Expected array or null result from rangeFormatting, got: $formatResp",
+                !formatResp.has("result") || formatResp["result"].isJsonNull || formatResp["result"].isJsonArray,
+            )
+
             writeLspFrame(out, """{"jsonrpc":"2.0","method":"$/fstar/killAll","params":{}}""")
-            writeLspFrame(out, """{"jsonrpc":"2.0","id":5,"method":"shutdown","params":null}""")
-            awaitResponse(5)
+            writeLspFrame(out, """{"jsonrpc":"2.0","id":6,"method":"shutdown","params":null}""")
+            awaitResponse(6)
             writeLspFrame(out, """{"jsonrpc":"2.0","method":"exit","params":null}""")
             assertTrue("Server did not exit cleanly after shutdown/exit", process.waitFor(10, TimeUnit.SECONDS))
             assertEquals(0, process.exitValue())
