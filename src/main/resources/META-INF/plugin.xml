@@ -1,6 +1,6 @@
 <idea-plugin>
     <id>com.github.daveyostcom.fstarjetbrainsassistant</id>
-    <name>FstarJetbrainsAssistant</name>
+    <name>Fstar Assistant</name>
     <vendor>Dave Yost</vendor>
 
     <depends>com.intellij.modules.platform</depends>
