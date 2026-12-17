@@ -1,5 +1,5 @@
 <idea-plugin>
-    <id>org.fstarlang.fstar</id>
+    <id>com.github.daveyostcom.fstarjetbrainsassistant</id>
     <name>FstarJetbrainsAssistant</name>
     <vendor>Dave Yost</vendor>
 
@@ -12,7 +12,7 @@
         <!-- File Type & Language Registration (distinct from F# .fs/.fsi/.fsx) -->
         <fileType
             name="F*"
-            implementationClass="org.fstarlang.rider.lang.FStarFileType"
+            implementationClass="com.github.daveyostcom.fstarjetbrainsassistant.lang.FStarFileType"
             fieldName="INSTANCE"
             language="FStar"
             extensions="fst;fsti"/>
@@ -20,11 +20,11 @@
         <!-- Per-token PSI tree so EditorMouseHoverPopupManager updates hover across symbols -->
         <lang.parserDefinition
             language="FStar"
-            implementationClass="org.fstarlang.rider.lang.FStarParserDefinition"/>
+            implementationClass="com.github.daveyostcom.fstarjetbrainsassistant.lang.FStarParserDefinition"/>
 
         <!-- Bundled TextMate grammar & language configuration from fstar-vscode-assistant -->
         <textmate.bundleProvider
-            implementation="org.fstarlang.rider.lang.FStarTextMateBundleProvider"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.lang.FStarTextMateBundleProvider"/>
 
         <editorHighlighterProvider
             filetype="F*"
@@ -40,63 +40,63 @@
 
         <lang.commenter
             language="FStar"
-            implementationClass="org.fstarlang.rider.lang.FStarCommenter"/>
+            implementationClass="com.github.daveyostcom.fstarjetbrainsassistant.lang.FStarCommenter"/>
 
         <!-- Core F* editor ergonomics: auto-close/surround pairs, Enter indentation, folding -->
         <typedHandler
-            implementation="org.fstarlang.rider.editor.FStarTypedHandler"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarTypedHandler"/>
 
         <backspaceHandlerDelegate
-            implementation="org.fstarlang.rider.editor.FStarBackspaceHandler"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarBackspaceHandler"/>
 
         <enterHandlerDelegate
-            implementation="org.fstarlang.rider.editor.FStarEnterHandler"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarEnterHandler"/>
 
         <lang.foldingBuilder
             language="FStar"
-            implementationClass="org.fstarlang.rider.editor.FStarFoldingBuilder"/>
+            implementationClass="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarFoldingBuilder"/>
 
         <!-- Structure view outline & live templates -->
         <lang.psiStructureViewFactory
             language="FStar"
-            implementationClass="org.fstarlang.rider.editor.FStarStructureViewFactory"/>
+            implementationClass="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarStructureViewFactory"/>
 
         <defaultLiveTemplates
             file="/liveTemplates/FStar.xml"/>
 
         <liveTemplateContext
             contextId="FSTAR"
-            implementation="org.fstarlang.rider.editor.FStarLiveTemplateContext"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarLiveTemplateContext"/>
 
         <!-- Whole-file formatting via textDocument/rangeFormatting (ordered after LSP4IJ range formatter) -->
         <formattingService
-            implementation="org.fstarlang.rider.editor.FStarFormattingService"
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.editor.FStarFormattingService"
             order="last"/>
 
         <!-- Status Bar Widget -->
         <statusBarWidgetFactory
             id="FStarSolverStatusWidget"
-            implementation="org.fstarlang.rider.ui.FStarStatusBarWidgetFactory"/>
+            implementation="com.github.daveyostcom.fstarjetbrainsassistant.ui.FStarStatusBarWidgetFactory"/>
 
         <!-- Proof State / Goal Side Tool Window -->
         <toolWindow
             id="F* Proof State"
             anchor="right"
             icon="/icons/fstarToolWindow.svg"
-            factoryClass="org.fstarlang.rider.ui.FStarProofStateToolWindowFactory"/>
+            factoryClass="com.github.daveyostcom.fstarjetbrainsassistant.ui.FStarProofStateToolWindowFactory"/>
 
         <!-- Settings -> Languages & Frameworks -> F* -->
         <applicationConfigurable
             parentId="language"
-            id="org.fstarlang.rider.settings"
+            id="com.github.daveyostcom.fstarjetbrainsassistant.settings"
             displayName="F*"
-            instance="org.fstarlang.rider.settings.FStarConfigurable"/>
+            instance="com.github.daveyostcom.fstarjetbrainsassistant.settings.FStarConfigurable"/>
 
         <projectConfigurable
-            parentId="org.fstarlang.rider.settings"
-            id="org.fstarlang.rider.projectSettings"
+            parentId="com.github.daveyostcom.fstarjetbrainsassistant.settings"
+            id="com.github.daveyostcom.fstarjetbrainsassistant.projectSettings"
             displayName="Project Overrides"
-            instance="org.fstarlang.rider.settings.FStarProjectConfigurable"/>
+            instance="com.github.daveyostcom.fstarjetbrainsassistant.settings.FStarProjectConfigurable"/>
 
         <notificationGroup
             id="F* Language Server"
@@ -105,7 +105,7 @@
 
     <applicationListeners>
         <listener
-            class="org.fstarlang.rider.settings.FStarConfigFileWatcher"
+            class="com.github.daveyostcom.fstarjetbrainsassistant.settings.FStarConfigFileWatcher"
             topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
     </applicationListeners>
 
@@ -114,7 +114,7 @@
             id="fstarLanguageServer"
             name="F* Language Server (fstar-vscode-assistant)"
             icon="/icons/fstar.svg"
-            factoryClass="org.fstarlang.rider.lsp.FStarLanguageServerFactory"
+            factoryClass="com.github.daveyostcom.fstarjetbrainsassistant.lsp.FStarLanguageServerFactory"
             singleton="true">
             <description><![CDATA[
                 Integrates the Node.js F* language server from <code>fstar-vscode-assistant</code>
@@ -131,7 +131,7 @@
             serverId="fstarLanguageServer"
             patterns="*.c;*.h"
             languageId="c"
-            documentMatcher="org.fstarlang.rider.lsp.FStarPalDocumentMatcher"/>
+            documentMatcher="com.github.daveyostcom.fstarjetbrainsassistant.lsp.FStarPalDocumentMatcher"/>
 
         <languageMapping
             serverId="fstarLanguageServer"
@@ -151,7 +151,7 @@
 
             <action
                 id="FStar.VerifyToCursor"
-                class="org.fstarlang.rider.actions.VerifyToCursorAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.VerifyToCursorAction"
                 text="Verify to Cursor"
                 description="Verify the F* buffer up to the current cursor position ($/fstar/verifyToPosition)"
                 icon="/icons/checked.svg">
@@ -160,7 +160,7 @@
 
             <action
                 id="FStar.LaxVerifyToCursor"
-                class="org.fstarlang.rider.actions.LaxVerifyToCursorAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.LaxVerifyToCursorAction"
                 text="Lax-Verify to Cursor"
                 description="Lax-verify the F* buffer up to the current cursor position ($/fstar/verifyToPosition, lax=true)"
                 icon="/icons/laxcheck.svg">
@@ -169,7 +169,7 @@
 
             <action
                 id="FStar.VerifyWholeFile"
-                class="org.fstarlang.rider.actions.VerifyWholeFileAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.VerifyWholeFileAction"
                 text="Verify Whole File"
                 description="Verify the entire active F* file ($/fstar/verifyAll)"
                 icon="/icons/checked.svg">
@@ -180,7 +180,7 @@
 
             <action
                 id="FStar.CancelVerification"
-                class="org.fstarlang.rider.actions.CancelVerificationAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.CancelVerificationAction"
                 text="Cancel Current Verification"
                 description="Cancel in-progress F* verification and restart the active Z3 solver while keeping verified fragments"
                 icon="/icons/failed.svg">
@@ -189,7 +189,7 @@
 
             <action
                 id="FStar.RestartSolver"
-                class="org.fstarlang.rider.actions.RestartSolverAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.RestartSolverAction"
                 text="Restart Z3 / F* Solver"
                 description="Kill active Z3 subprocess and restart the F* solver preserving verified prefix ($/fstar/killAndRestartSolver)"
                 icon="/icons/hourglass.svg">
@@ -198,7 +198,7 @@
 
             <action
                 id="FStar.RestartProcess"
-                class="org.fstarlang.rider.actions.RestartFStarProcessAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.RestartFStarProcessAction"
                 text="Restart F* Process"
                 description="Restart all F* processes for the current document ($/fstar/restart)">
                 <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control PERIOD"/>
@@ -206,7 +206,7 @@
 
             <action
                 id="FStar.KillAll"
-                class="org.fstarlang.rider.actions.KillAllFStarProcessesAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.KillAllFStarProcessesAction"
                 text="Kill All F* Processes"
                 description="Terminate all F* processes across all open documents ($/fstar/killAll)">
                 <keyboard-shortcut keymap="$default" first-keystroke="control SEMICOLON" second-keystroke="control shift C"/>
@@ -216,19 +216,19 @@
 
             <action
                 id="FStar.FormatFile"
-                class="org.fstarlang.rider.actions.FormatFStarFileAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.FormatFStarFileAction"
                 text="Format File"
                 description="Format the entire active F* file via textDocument/rangeFormatting"/>
 
             <action
                 id="FStar.ShowToolchainInfo"
-                class="org.fstarlang.rider.actions.ShowFStarInfoAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.ShowFStarInfoAction"
                 text="Show F* Toolchain Info"
                 description="Inspect the effective fstar.exe path, version, and configuration file ($/fstar/getFStarExe)"/>
 
             <action
                 id="FStar.SwitchToTranslatedFst"
-                class="org.fstarlang.rider.actions.SwitchToTranslatedFstAction"
+                class="com.github.daveyostcom.fstarjetbrainsassistant.actions.SwitchToTranslatedFstAction"
                 text="Switch to Translated F* File"
                 description="Jump from a PAL C/header position to the translated F* source ($/fstar/getTranslatedFst)"/>
         </group>

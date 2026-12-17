@@ -1,6 +1,7 @@
 .gradle/
 .intellijPlatform/
 .kotlin/
+.ai/
 build/
 *.iml
 out/

@@ -1,7 +1,9 @@
 # FstarJetbrainsAssistant
 
-JetBrains Rider plugin (`org.fstarlang.fstar`) providing F* (`.fst` and `.fsti`) language support,
-TextMate syntax highlighting, incremental verification, gutter verification markers, a live tactic
+JetBrains Rider adaptation of
+[fstar-vscode-assistant](https://github.com/FStarLang/fstar-vscode-assistant), bundling its F*
+language server and TextMate grammar with a native JetBrains client. Provides F* (`.fst` and
+`.fsti`) syntax highlighting, incremental verification, gutter verification markers, a live tactic
 proof-state tool window, and solver status bar integration.
 
 Built by Antigravity (Google DeepMind) for Dave Yost.
@@ -54,7 +56,7 @@ classpath resources into `<Rider-system-dir>/FstarJetbrainsAssistant/<version>/`
 
 ### Kotlin source layout
 
-All plugin sources live under `src/main/kotlin/org/fstarlang/rider/`:
+All plugin sources live under `src/main/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/`:
 
 - `FStarPluginConstants.kt` and `FStarResourceLocator.kt` — plugin IDs, icon descriptors, and
   bundled asset path resolution.
@@ -107,7 +109,7 @@ All plugin sources live under `src/main/kotlin/org/fstarlang/rider/`:
   `pal.config.json`), and `FStarConfigFileWatcher` (VFS watcher offering a one-click
   **Restart F\* Processes** notification when config files change).
 
-Tests live under `src/test/kotlin/org/fstarlang/rider/` and cover lexer/PSI boundaries, editor
+Tests live under `src/test/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/` and cover lexer/PSI boundaries, editor
 ergonomics, folding, Structure view extraction, live templates, visual status mapping and
 bottom-up `TextEdit` application, project settings/schemas, toolchain discovery, PAL document
 matching, proof-state parsing, range invalidation, executable auto-detection, LSP JSON-RPC
@@ -188,7 +190,7 @@ Notes when rebuilding:
 - Choose `build/distributions/FstarJetbrainsAssistant-1.0.0.zip` (or the zip matching your updated
   `pluginVersion`).
 - Click **Apply** or **OK** so Rider finishes staging the plugin (installing over an existing
-  version of `org.fstarlang.fstar` replaces the previous copy).
+  version of `com.github.daveyostcom.fstarjetbrainsassistant` replaces the previous copy).
 - Quit and relaunch Rider when prompted so the newly installed JAR and resources are loaded.
 
 ### Installing from the command line (macOS, Rider 2026.3)
@@ -329,7 +331,7 @@ Copy the new files into `src/main/resources/` and update the two version referen
   `language-configuration.json` to `src/main/resources/textmate/fstar/language-configuration.json`.
 - **Version labels:** Update the upstream version string in two places:
   - `"version"` in `src/main/resources/textmate/fstar/package.json`.
-  - The checkbox text in `src/main/kotlin/org/fstarlang/rider/settings/FStarConfigurable.kt`
+  - The checkbox text in `src/main/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/settings/FStarConfigurable.kt`
     (`Use bundled fstar-vscode-assistant language server (v...)`).
 
 ### Checking protocol compatibility
@@ -338,15 +340,15 @@ Before building, compare upstream `lspserver/src/fstarLspExtensions.ts` (and ser
 keys) against the Kotlin LSP code in this repository to make sure method names and JSON fields
 still match:
 
-- `src/main/kotlin/org/fstarlang/rider/lsp/FStarLanguageServer.kt` — client-to-server `$/fstar/*`
+- `src/main/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/lsp/FStarLanguageServer.kt` — client-to-server `$/fstar/*`
   `@JsonNotification` and `@JsonRequest` methods (`verifyToPosition`, `verifyAll`, `restart`,
   `killAndRestartSolver`, `killAll`, `getTranslatedFst`, `getFStarExe`).
-- `src/main/kotlin/org/fstarlang/rider/lsp/FStarLspModels.kt` — Gson payload classes,
+- `src/main/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/lsp/FStarLspModels.kt` — Gson payload classes,
   `FStarStatusKind` wire strings (`ok`, `lax-ok`, `light-ok`, `in-progress`, `failed`,
   `light-failed`, `started`), and `FStarServerSettings` fields sent under the
   `fstarVSCodeAssistant` section (`verifyOnOpen`, `verifyOnSave`, `flyCheck`, `debug`,
   `showLightCheckIcon`).
-- `src/main/kotlin/org/fstarlang/rider/lsp/FStarLanguageClient.kt` — handlers for
+- `src/main/kotlin/com/github/daveyostcom/fstarjetbrainsassistant/lsp/FStarLanguageClient.kt` — handlers for
   server-to-client `$/fstar/status` notifications and `workspace/configuration` requests.
 - `FStarActions.kt`, `FStarVerificationStateService.kt`, and `FStarConfigurable.kt` — update
   these only if upstream added new commands, gutter verification states, or user settings you want

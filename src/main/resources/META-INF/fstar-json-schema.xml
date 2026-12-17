@@ -1,5 +1,5 @@
 <idea-plugin>
     <extensions defaultExtensionNs="JavaScript.JsonSchema">
-        <ProviderFactory implementation="org.fstarlang.rider.settings.FStarConfigJsonSchemaProviderFactory"/>
+        <ProviderFactory implementation="com.github.daveyostcom.fstarjetbrainsassistant.settings.FStarConfigJsonSchemaProviderFactory"/>
     </extensions>
 </idea-plugin>

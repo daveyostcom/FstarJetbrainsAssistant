@@ -73,7 +73,7 @@ val buildDatetime: String = ZonedDateTime.now()
 
 intellijPlatform {
     pluginConfiguration {
-        id = "org.fstarlang.fstar"
+        id = "com.github.daveyostcom.fstarjetbrainsassistant"
         name = providers.gradleProperty("pluginName")
         version = providers.gradleProperty("pluginVersion")
         description = """

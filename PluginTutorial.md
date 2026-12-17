@@ -1,6 +1,6 @@
 # FstarJetbrainsAssistant tutorial
 
-Hands-on walkthrough of every feature in the JetBrains Rider F* plugin (`org.fstarlang.fstar`)
+Hands-on walkthrough of every feature in the JetBrains Rider F* plugin (`com.github.daveyostcom.fstarjetbrainsassistant`)
 using `examples/Playground.fsti` and `examples/Playground.fst`. All examples are tested against
 `F* 2026.12.06` (`z3-5.3.0`) and Rider `2026.3`.
 
