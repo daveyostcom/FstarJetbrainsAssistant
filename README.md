@@ -10,7 +10,7 @@ proof-state tool window, and solver status bar integration.
 - **Repository & Contact:** https://github.com/daveyostcom/FstarJetbrainsAssistant (open an issue or discussion on GitHub to get in touch).
 - **Tutorial:** See [PluginTutorial.md](PluginTutorial.md) for a step-by-step walkthrough.
 - **Changelog:** See [CHANGELOG.md](CHANGELOG.md).
-- **Marketplace Listing Preview:** Self-contained reusable generator in [marketplace-preview/](marketplace-preview/README.md) (`./gradlew generateMarketplacePreview` -> `build/marketplace/listing-preview.html`).
+- **Marketplace Listing Preview & Upload:** Self-contained reusable preview generator in [marketplace-preview/](marketplace-preview/README.md) (`./gradlew generateMarketplacePreview` -> `build/marketplace/listing-preview.html`); upload instructions in [docs/MARKETPLACE_UPLOAD.md](docs/MARKETPLACE_UPLOAD.md).
 - **License & Notices:** MIT License ([LICENSE](LICENSE)); bundles assets from `fstar-vscode-assistant` under Apache License 2.0 (see [NOTICE](NOTICE)).
 
 ## IDEs
