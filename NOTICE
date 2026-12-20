@@ -1,0 +1,19 @@
+Fstar Assistant
+Copyright (c) 2026 Dave Yost
+Licensed under the MIT License (see LICENSE).
+
+This distribution bundles third-party components from:
+
+1. fstar-vscode-assistant (v0.25.4)
+   Upstream repository: https://github.com/FStarLang/fstar-vscode-assistant
+   License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   Included assets:
+   - fstar-lsp/main.js (bundled Node.js F* language server)
+   - textmate/fstar/ (TextMate grammar and language configuration for F*)
+
+This plugin also depends on the following external JetBrains Marketplace plugin
+(installed separately, not bundled in this distribution):
+
+2. LSP4IJ (com.redhat.devtools.lsp4ij)
+   Upstream repository: https://github.com/redhat-developer/lsp4ij
+   License: Eclipse Public License 2.0 (EPL-2.0)

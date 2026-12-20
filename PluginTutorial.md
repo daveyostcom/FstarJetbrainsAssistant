@@ -1,27 +1,27 @@
-# FstarJetbrainsAssistant tutorial
+# Fstar Assistant tutorial
 
-Hands-on walkthrough of every feature in the JetBrains Rider F* plugin (`com.github.daveyostcom.fstarjetbrainsassistant`)
-using `examples/Playground.fsti` and `examples/Playground.fst`. All examples are tested against
+Hands-on walkthrough of every feature in **Fstar Assistant** (`com.github.daveyostcom.fstarjetbrainsassistant`)
+for JetBrains Rider and CLion using `examples/Playground.fsti` and `examples/Playground.fst`. All examples are tested against
 `F* 2026.12.06` (`z3-5.3.0`) and Rider `2026.3`.
 
 ## Before you start
 
-Confirm the plugin and toolchain are active in Rider:
+Confirm the plugin and toolchain are active in Rider or CLion:
 
-- Open **Settings -> Plugins** and confirm **FstarJetbrainsAssistant** (`Dave Yost`) and **LSP4IJ**
+- Open **Settings -> Plugins** and confirm **Fstar Assistant** (`Dave Yost`) and **LSP4IJ**
   are installed and enabled, and that bundled **TextMate Bundles** is enabled.
-  - On Rider 2026.3+, a yellow **Cannot update plugin** notification (*Unable to identify where
-    FstarJetbrainsAssistant was installed from*) is expected for locally installed plugins and does
+  - On Rider/CLion 2026.3+, a yellow **Cannot update plugin** notification (*Unable to identify where
+    Fstar Assistant was installed from*) is expected for locally installed plugins and does
     not affect plugin loading. Click **Choose where to get updates from** to disable update checks
     for it, or dismiss the notification.
 - Open **Settings -> Languages & Frameworks -> F\*** and verify:
   - **F\* executable:** Leave blank if the auto-detected path underneath points to your `fstar.exe`
-    (for example `/Users/yost/.local/bin/fstar.exe`), or click **Auto-detect** / browse to it.
+    (for example `~/.local/bin/fstar.exe`), or click **Auto-detect** / browse to it.
   - **Node.js executable:** Leave blank if the auto-detected path underneath points to Node.js 18+
     (for example `/opt/homebrew/bin/node`), or click **Auto-detect** / browse to it.
   - **Use bundled fstar-vscode-assistant language server (v0.25.4)** is checked.
-- Open `/Users/yost/p/dev/fstarplugin` in Rider (or copy `examples/Playground.fsti` and
-  `examples/Playground.fst` into any Rider project).
+- Open the `examples/` directory from this repository in Rider or CLion (or copy `examples/Playground.fsti` and
+  `examples/Playground.fst` into any project).
 
 ## Opening the playground files
 
@@ -302,7 +302,7 @@ State** toolbar):
 ## Troubleshooting
 
 - **`fstar.exe` or `node` not found:** Open **Settings -> Languages & Frameworks -> F\***, click
-  **Auto-detect** (or browse directly to `/Users/yost/.local/bin/fstar.exe` and
+  **Auto-detect** (or browse directly to `~/.local/bin/fstar.exe` and
   `/opt/homebrew/bin/node`), then click **Apply** to restart the LSP server immediately.
 - **No tactic proof state in the tool window:** Verify past the tactic first (`Ctrl+.` or
   `Ctrl+; Ctrl+V`) and place the cursor on the enclosing `assert (...) by (` line rather than on

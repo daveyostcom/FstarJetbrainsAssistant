@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{PLUGIN_NAME}} — JetBrains Marketplace Listing Preview</title>
+  <style>
+    :root {
+      --jb-topbar: #19191c;
+      --jb-accent: #167dff;
+      --jb-accent-hover: #0e66d6;
+      --jb-radius: 12px;
+      --jb-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --jb-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Upper Public Listing Pane: Light (default) & Dark Theme Variables */
+    .public-pane {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --row-border: #f0f1f4;
+      --text: #19191c;
+      --muted: #5a5d6c;
+      --link: #167dff;
+      --tag-bg: #eef2ff;
+      --tag-text: #2b4acb;
+      --free-bg: #e6f6ec;
+      --free-text: #137333;
+      --pill-bg: #f0f2f5;
+      --code-bg: #f3f4f6;
+      --stage-bg: #f1f3f7;
+      --icon-bg: #ffffff;
+      --icon-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .public-pane[data-theme="dark"] {
+      --bg: #191a1d;
+      --surface: #25262b;
+      --border: #383a42;
+      --row-border: #32343b;
+      --text: #eaecf0;
+      --muted: #9da3b0;
+      --link: #589df6;
+      --tag-bg: rgba(88, 157, 246, 0.16);
+      --tag-text: #93c5fd;
+      --free-bg: rgba(34, 197, 94, 0.16);
+      --free-text: #86efac;
+      --pill-bg: #32343b;
+      --code-bg: #1b1c20;
+      --stage-bg: #1b1c20;
+      --icon-bg: #2e3037;
+      --icon-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--jb-font);
+      background: #eceff4;
+      color: #19191c;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top JetBrains Marketplace Header */
+    .topbar {
+      background: var(--jb-topbar);
+      color: #fff;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .jb-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fe315d 0%, #f97a12 45%, #a855f7 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .topbar-brand {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .topbar-brand span {
+      opacity: 0.72;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+    .topbar-context {
+      font-size: 12.5px;
+      color: #9ca3af;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      padding-left: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .theme-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .theme-btn:hover { color: #fff; }
+    .theme-btn.active {
+      background: #ffffff;
+      color: #19191c;
+      font-weight: 600;
+    }
+    .jump-tools {
+      background: rgba(22, 125, 255, 0.24);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s;
+    }
+    .jump-tools:hover {
+      background: rgba(22, 125, 255, 0.4);
+    }
+
+    @media (max-width: 720px) {
+      .topbar-context { display: none; }
+    }
+
+    /* Hero section */
+    .hero-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .hero {
+      padding: 32px 0 0;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex: 1;
+      min-width: 280px;
+    }
+    .plugin-icon-80 {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      background: var(--icon-bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--icon-shadow);
+    }
+    .plugin-icon-80 img {
+      width: 72px;
+      height: 72px;
+      display: block;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+    .plugin-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .plugin-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .free-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--free-bg);
+      color: var(--free-text);
+    }
+    .hero-meta {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-meta a {
+      color: var(--link);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .hero-meta a:hover { text-decoration: underline; }
+    .dot { opacity: 0.45; }
+
+    .hero-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      min-width: 210px;
+    }
+    .btn-get {
+      background: var(--jb-accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-get:hover { background: var(--jb-accent-hover); }
+    .compat-row {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .compat-badges {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .ide-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .ide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: linear-gradient(135deg, #167dff, #a855f7);
+    }
+    .ide-dot-rider { background: linear-gradient(135deg, #dd1265, #fdb60d); }
+    .ide-dot-clion { background: linear-gradient(135deg, #21d789, #009ae5); }
+    .ide-dot-idea { background: linear-gradient(135deg, #fe315d, #087cfa); }
+    .ide-dot-pycharm { background: linear-gradient(135deg, #21d789, #fcf84a); }
+    .ide-dot-webstorm { background: linear-gradient(135deg, #00cdd7, #087cfa); }
+    .ide-dot-goland { background: linear-gradient(135deg, #00d7b9, #b74af7); }
+    .ide-dot-rustrover { background: linear-gradient(135deg, #f97a12, #21d789); }
+
+    /* Public Marketplace Tabs */
+    .tabs {
+      display: flex;
+      gap: 28px;
+      margin-top: 24px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 2px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--jb-accent);
+      font-weight: 600;
+    }
+
+    /* Main Content Layout */
+    main {
+      padding: 28px 0 48px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid-overview { grid-template-columns: 1fr; }
+      .hero-cta { align-items: flex-start; }
+      .compat-row { text-align: left; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--jb-radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    /* Media carousel */
+    .media-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1200 / 760;
+      background: var(--stage-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .media-placeholder {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      max-width: 520px;
+    }
+    .media-placeholder strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .media-placeholder code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--jb-mono);
+      font-size: 12.5px;
+    }
+    .media-thumbs {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+    .media-thumb {
+      width: 120px;
+      aspect-ratio: 1200 / 760;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--stage-bg);
+      padding: 0;
+    }
+    .media-thumb.active { border-color: var(--jb-accent); }
+    .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-caption {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Rendered Plugin XML Description & Change Notes */
+    .plugin-html h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .plugin-html h3:first-child { margin-top: 0; }
+    .plugin-html p { margin: 0 0 12px; }
+    .plugin-html ul, .plugin-html ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+    .plugin-html li { margin-bottom: 6px; }
+    .plugin-html code {
+      background: var(--code-bg);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      font-family: var(--jb-mono);
+      font-size: 0.9em;
+    }
+    .plugin-html a {
+      color: var(--link);
+      text-decoration: none;
+    }
+    .plugin-html a:hover { text-decoration: underline; }
+
+    /* Sidebar */
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--jb-radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sidebar-card h3 {
+      margin: 0 0 14px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .meta-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13.5px;
+    }
+    .meta-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--row-border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .meta-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .meta-label { color: var(--muted); font-size: 12px; }
+    .meta-val { font-weight: 500; word-break: break-word; }
+    .meta-val a { color: var(--link); text-decoration: none; }
+    .meta-val a:hover { text-decoration: underline; }
+    .mono { font-family: var(--jb-mono); font-size: 12px; }
+
+    /* Separate Publisher-Only Pane (always visually distinct from public listing) */
+    .publisher-pane-wrap {
+      background: #e5e9f0;
+      border-top: 3px dashed #94a3b8;
+      padding: 36px 0 56px;
+      color: #19191c;
+    }
+    .publisher-banner {
+      background: #1f2937;
+      color: #f9fafb;
+      border-radius: var(--jb-radius) var(--jb-radius) 0 0;
+      padding: 16px 22px;
+    }
+    .publisher-banner-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin: 0 0 4px;
+    }
+    .publisher-banner-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: #d1d5db;
+    }
+    .publisher-banner-desc code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--jb-mono);
+      font-size: 12px;
+    }
+    .publisher-body {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 var(--jb-radius) var(--jb-radius);
+      padding: 0 24px 24px;
+    }
+    .pub-tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+    .pub-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 14px 2px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #5a5d6c;
+      cursor: pointer;
+    }
+    .pub-tab-btn:hover { color: #19191c; }
+    .pub-tab-btn.active {
+      color: #19191c;
+      border-bottom-color: #d97706;
+      font-weight: 650;
+    }
+    .pub-panel { display: none; }
+    .pub-panel.active { display: block; }
+    .pub-explain {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #4b5563;
+    }
+    .pub-explain code {
+      background: #f3f4f6;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      font-family: var(--jb-mono);
+      font-size: 0.9em;
+    }
+
+    /* Preview Cards inside Publisher Pane */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .mp-search-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .mp-search-card.dark {
+      background: #2b2d30;
+      border-color: #3c3f45;
+      color: #dfe1e5;
+    }
+    .mp-search-card.dark .card-sub { color: #9da0a8; }
+    .card-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-row img { width: 40px; height: 40px; display: block; flex-shrink: 0; }
+    .card-name { font-weight: 650; font-size: 15px; }
+    .card-sub { font-size: 12.5px; color: #5a5d6c; }
+    .card-excerpt { font-size: 13.5px; margin: 8px 0 0; }
+    .highlight-40 {
+      background: #dbeafe;
+      color: #1e3a8a;
+      padding: 1px 2px;
+      border-radius: 3px;
+    }
+    .mp-search-card.dark .highlight-40 {
+      background: #1e3a5f;
+      color: #bfdbfe;
+    }
+
+    /* Portal Copy Helper inside Publisher Pane */
+    .field-block { margin-bottom: 16px; }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .field-header label { font-weight: 600; font-size: 13.5px; }
+    .copy-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #f3f4f6; }
+    pre.portal-code {
+      margin: 0;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: var(--jb-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="jb-logo">JB</div>
+      <div class="topbar-brand">JetBrains <span>Marketplace</span></div>
+      <div class="topbar-context">Public Listing Preview &middot; v{{PLUGIN_VERSION}}</div>
+    </div>
+    <div class="topbar-controls">
+      <div class="theme-switch" role="group" aria-label="Upper pane color theme">
+        <button class="theme-btn active" type="button" data-set-theme="light" aria-pressed="true">Light</button>
+        <button class="theme-btn" type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+      <a class="jump-tools" href="#publisher-tools">Publisher Tools &darr;</a>
+    </div>
+  </header>
+
+  <!-- UPPER PANE: PUBLIC MARKETPLACE LISTING PREVIEW -->
+  <div id="public-pane" class="public-pane" data-theme="light">
+    <section class="hero-wrap">
+      <div class="container hero">
+        <div class="hero-top">
+          <div class="hero-identity">
+            <div class="plugin-icon-80" title="META-INF/pluginIcon.svg (swaps to pluginIcon_dark.svg in Dark mode)">
+              <img id="hero-plugin-icon" src="{{ICON_LIGHT_DATA_URI}}" alt="{{PLUGIN_NAME}} icon" />
+            </div>
+            <div>
+              <div class="tags">{{TAGS_HTML}}</div>
+              <div class="plugin-title-row">
+                <h1 class="plugin-title">{{PLUGIN_NAME}}</h1>
+                <span class="free-pill">{{PRICING_LABEL}}</span>
+              </div>
+              <div class="hero-meta">
+                <span>by <a href="{{VENDOR_URL}}" target="_blank" rel="noopener">{{VENDOR_NAME}}</a></span>
+                <span class="dot">&bull;</span>
+                <span>Version <strong>{{PLUGIN_VERSION}}</strong></span>
+                <span class="dot">&bull;</span>
+                <span>{{LICENSE_NAME}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <button class="btn-get" type="button" onclick="alert('Preview only — upload build/distributions/{{ZIP_NAME}} to JetBrains Marketplace.')">Get</button>
+            <div class="compat-row">
+              <div>Compatible with IntelliJ Platform ({{BUILD_RANGE_LABEL}})</div>
+              <div class="compat-badges">{{COMPAT_BADGES_HTML}}</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
+          <button class="tab-btn" data-tab="versions" type="button">Versions</button>
+          <button class="tab-btn" data-tab="reviews" type="button">Reviews</button>
+        </nav>
+      </div>
+    </section>
+
+    <main class="container">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="grid-overview">
+          <div>
+            <div class="card">
+              <h2>Description</h2>
+              <div class="plugin-html">
+                {{DESCRIPTION_HTML}}
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Getting Started</h2>
+              <div class="plugin-html">
+                {{GETTING_STARTED_HTML}}
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>What&rsquo;s New</h2>
+              <div class="plugin-html">
+                {{CHANGE_NOTES_HTML}}
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Screenshots</h2>
+              <div class="media-stage" id="media-stage"></div>
+              <div class="media-caption" id="media-caption"></div>
+              <div class="media-thumbs" id="media-thumbs"></div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="sidebar-card">
+              <h3>Additional Information</h3>
+              <ul class="meta-list">
+                <li>
+                  <span class="meta-label">Plugin ID</span>
+                  <span class="meta-val mono">{{PLUGIN_ID}}</span>
+                </li>
+                <li>
+                  <span class="meta-label">Version</span>
+                  <span class="meta-val">{{PLUGIN_VERSION}} ({{BUILD_RANGE_LABEL}})</span>
+                </li>
+                <li>
+                  <span class="meta-label">Author / Vendor</span>
+                  <span class="meta-val"><a href="{{VENDOR_URL}}" target="_blank" rel="noopener">{{VENDOR_NAME}}</a></span>
+                </li>
+                <li>
+                  <span class="meta-label">License</span>
+                  <span class="meta-val"><a href="{{LICENSE_URL}}" target="_blank" rel="noopener">{{LICENSE_NAME}}</a></span>
+                </li>
+                <li>
+                  <span class="meta-label">Source Code</span>
+                  <span class="meta-val"><a href="{{SOURCE_URL}}" target="_blank" rel="noopener">{{SOURCE_LABEL}}</a></span>
+                </li>
+                <li>
+                  <span class="meta-label">Issue Tracker</span>
+                  <span class="meta-val"><a href="{{ISSUES_URL}}" target="_blank" rel="noopener">{{ISSUES_LABEL}}</a></span>
+                </li>
+                <li>
+                  <span class="meta-label">Documentation</span>
+                  <span class="meta-val"><a href="{{DOCS_URL}}" target="_blank" rel="noopener">{{DOCS_LABEL}}</a></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>Dependencies</h3>
+              <ul class="meta-list">{{DEPENDENCIES_HTML}}</ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VERSIONS TAB -->
+      <section id="tab-versions" class="tab-panel">
+        <div class="card">
+          <h2>Release {{PLUGIN_VERSION}}</h2>
+          <p style="color: var(--muted); font-size: 13.5px; margin-top: 0;">
+            Compatibility: <code>{{BUILD_RANGE_LABEL}}</code> &middot; Distribution: <code>{{ZIP_NAME}}</code>
+          </p>
+          <div class="plugin-html">
+            {{CHANGE_NOTES_HTML}}
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS TAB -->
+      <section id="tab-reviews" class="tab-panel">
+        <div class="card">
+          <h2>Reviews</h2>
+          <p style="color: var(--muted); font-size: 14px; margin: 0;">
+            No reviews yet. User ratings and reviews will appear here automatically once the plugin is published on JetBrains Marketplace.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LOWER PANE: SEPARATE PUBLISHER-ONLY TOOLS (NOT VISIBLE TO MARKETPLACE USERS) -->
+  <section id="publisher-tools" class="publisher-pane-wrap" aria-label="Publisher Tools">
+    <div class="container">
+      <div class="publisher-banner">
+        <h2 class="publisher-banner-title">Local Publisher Tools &mdash; Not Visible to Marketplace Users</h2>
+        <p class="publisher-banner-desc">
+          Everything above the dashed line previews the public JetBrains Marketplace listing (toggle Light/Dark in the top bar). This lower pane is strictly for you when checking search/IDE cards and filling out the <code>plugins.jetbrains.com</code> upload form.
+        </p>
+      </div>
+
+      <div class="publisher-body">
+        <nav class="pub-tabs" role="tablist">
+          <button class="pub-tab-btn active" data-pub-tab="cards" type="button">IDE &amp; Search Card Preview</button>
+          <button class="pub-tab-btn" data-pub-tab="portal" type="button">Upload Portal Form Fields</button>
+        </nav>
+
+        <div id="pub-cards" class="pub-panel active">
+          <p class="pub-explain">
+            <strong>What this is:</strong> A preview of how your plugin appears in Marketplace search results and inside the IDE&rsquo;s <em>Settings &rarr; Plugins</em> list, where JetBrains renders <code>pluginIcon.svg</code> / <code>pluginIcon_dark.svg</code> at 40&times;40 px and uses the highlighted first 40 characters of your description as the card summary.
+          </p>
+          <div class="cards-grid">
+            <div class="mp-search-card">
+              <div class="card-row">
+                <img src="{{ICON_LIGHT_DATA_URI}}" alt="Light icon 40x40" />
+                <div>
+                  <div class="card-name">{{PLUGIN_NAME}}</div>
+                  <div class="card-sub">{{VENDOR_NAME}} &middot; Light Theme (40&times;40)</div>
+                </div>
+              </div>
+              <p class="card-excerpt"><span class="highlight-40">{{FIRST_40_CHARS}}</span>{{NEXT_CHARS}}&hellip;</p>
+            </div>
+
+            <div class="mp-search-card dark">
+              <div class="card-row">
+                <img src="{{ICON_DARK_DATA_URI}}" alt="Dark icon 40x40" />
+                <div>
+                  <div class="card-name">{{PLUGIN_NAME}}</div>
+                  <div class="card-sub">{{VENDOR_NAME}} &middot; Dark Theme (40&times;40)</div>
+                </div>
+              </div>
+              <p class="card-excerpt"><span class="highlight-40">{{FIRST_40_CHARS}}</span>{{NEXT_CHARS}}&hellip;</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="pub-portal" class="pub-panel">
+          <p class="pub-explain">
+            <strong>What this is:</strong> Copy-paste values for the <code>plugins.jetbrains.com</code> upload form and admin panel. JetBrains automatically extracts Name, Plugin ID, Version, Vendor Name &amp; URL, Description, Change Notes, and Icons from your ZIP&rsquo;s <code>plugin.xml</code>; the fields below must be entered manually in the web portal.
+          </p>
+
+          <div class="field-block">
+            <div class="field-header"><label>Compatible Products (General Information)</label></div>
+            <pre class="portal-code">{{COMPAT_PORTAL_TEXT}}</pre>
+          </div>
+
+          <div class="field-block">
+            <div class="field-header"><label>Tags</label></div>
+            <pre class="portal-code">{{TAGS_TEXT}}</pre>
+          </div>
+
+          <div class="field-block">
+            <div class="field-header">
+              <label>License URL ({{LICENSE_NAME}})</label>
+              <button class="copy-btn" type="button" data-copy="copy-license">Copy</button>
+            </div>
+            <pre class="portal-code" id="copy-license">{{LICENSE_URL}}</pre>
+          </div>
+
+          <div class="field-block">
+            <div class="field-header">
+              <label>Source Code / Documentation / Issue Tracker URLs</label>
+              <button class="copy-btn" type="button" data-copy="copy-urls">Copy</button>
+            </div>
+            <pre class="portal-code" id="copy-urls">Source Code:   {{SOURCE_URL}}
+Issue Tracker: {{ISSUES_URL}}
+Documentation: {{DOCS_URL}}</pre>
+          </div>
+
+          <div class="field-block">
+            <div class="field-header">
+              <label>Getting Started Section (HTML)</label>
+              <button class="copy-btn" type="button" data-copy="copy-gs">Copy HTML</button>
+            </div>
+            <pre class="portal-code" id="copy-gs">{{GETTING_STARTED_ESCAPED}}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const screenshots = {{SCREENSHOTS_JSON}};
+    const iconLightUri = "{{ICON_LIGHT_DATA_URI}}";
+    const iconDarkUri = "{{ICON_DARK_DATA_URI}}";
+
+    // Upper pane Light / Dark mode switcher (also swaps pluginIcon.svg <-> pluginIcon_dark.svg)
+    const publicPane = document.getElementById('public-pane');
+    const heroIcon = document.getElementById('hero-plugin-icon');
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.setTheme;
+        publicPane.dataset.theme = theme;
+        heroIcon.src = theme === 'dark' ? iconDarkUri : iconLightUri;
+        document.querySelectorAll('[data-set-theme]').forEach(b => {
+          const active = b.dataset.setTheme === theme;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+      });
+    });
+
+    // Public Marketplace tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Separate Publisher Tools pane tab switching
+    document.querySelectorAll('.pub-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pub-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.pub-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pub-' + btn.dataset.pubTab).classList.add('active');
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1500);
+      });
+    });
+
+    // Media gallery
+    const stage = document.getElementById('media-stage');
+    const caption = document.getElementById('media-caption');
+    const thumbs = document.getElementById('media-thumbs');
+
+    function renderMedia(index) {
+      if (!screenshots.length) {
+        stage.innerHTML = `
+          <div class="media-placeholder">
+            <strong>No screenshots in <code>{{SCREENSHOTS_DIR}}</code> yet</strong>
+            Add PNG or GIF screenshots (&ge; 1200&times;760 px, consistent aspect ratio, default IDE theme) to
+            <code>{{SCREENSHOTS_DIR}}</code> and re-run <code>./gradlew generateMarketplacePreview</code>
+            to preview them right here.
+          </div>`;
+        caption.textContent = '';
+        thumbs.innerHTML = '';
+        return;
+      }
+      const item = screenshots[index];
+      stage.innerHTML = `<img src="${item.dataUri}" alt="${item.label}" />`;
+      caption.textContent = `${index + 1} / ${screenshots.length} — ${item.label}`;
+      thumbs.innerHTML = '';
+      screenshots.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'media-thumb' + (i === index ? ' active' : '');
+        b.title = s.label;
+        b.innerHTML = `<img src="${s.dataUri}" alt="${s.label}" />`;
+        b.addEventListener('click', () => renderMedia(i));
+        thumbs.appendChild(b);
+      });
+    }
+    renderMedia(0);
+  </script>
+</body>
+</html>

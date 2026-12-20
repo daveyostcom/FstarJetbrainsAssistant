@@ -1,38 +1,40 @@
-# FstarJetbrainsAssistant
+# Fstar Assistant
 
-JetBrains Rider adaptation of
+JetBrains Rider and CLion adaptation of
 [fstar-vscode-assistant](https://github.com/FStarLang/fstar-vscode-assistant), bundling its F*
 language server and TextMate grammar with a native JetBrains client. Provides F* (`.fst` and
 `.fsti`) syntax highlighting, incremental verification, gutter verification markers, a live tactic
 proof-state tool window, and solver status bar integration.
 
-Built by Antigravity (Google DeepMind) for Dave Yost.
-
-Repository: https://github.com/daveyostcom/FstarJetbrainsAssistant
+- **Status:** Provided as-is and **unsupported**. Anyone interested in maintaining or taking over this plugin is invited to reach out via [GitHub Issues](https://github.com/daveyostcom/FstarJetbrainsAssistant/issues).
+- **Repository & Contact:** https://github.com/daveyostcom/FstarJetbrainsAssistant (open an issue or discussion on GitHub to get in touch).
+- **Tutorial:** See [PluginTutorial.md](PluginTutorial.md) for a step-by-step walkthrough.
+- **Changelog:** See [CHANGELOG.md](CHANGELOG.md).
+- **Marketplace Listing Preview:** Self-contained reusable generator in [marketplace-preview/](marketplace-preview/README.md) (`./gradlew generateMarketplacePreview` -> `build/marketplace/listing-preview.html`).
+- **License & Notices:** MIT License ([LICENSE](LICENSE)); bundles assets from `fstar-vscode-assistant` under Apache License 2.0 (see [NOTICE](NOTICE)).
 
 ## IDEs
 
 - **IntelliJ IDEA — main repository directory:** Open the repository root in IntelliJ IDEA to develop, build, test, and verify the plugin (configured with shared `.idea/` Gradle linkage and run configurations).
-- **JetBrains Rider — `examples/`:** Open the `examples/` directory in JetBrains Rider to try out the F\* plugin against `Playground.fst` and `Playground.fsti` without mixing Rider workspace files into the main IDEA project.
+- **JetBrains Rider / CLion — `examples/`:** Open the `examples/` directory in JetBrains Rider or CLion to try out the F\* plugin against `Playground.fst` and `Playground.fsti` without mixing workspace files into the main IDEA project.
 
 ## How the plugin was built
 
 The plugin is a Kotlin/JVM IntelliJ Platform project configured in `build.gradle.kts` and
 `gradle.properties`:
 
-- **Build toolchain:** Gradle 9.9.4 (`./gradlew`), Kotlin 2.2.21 (API and language level 2.1),
+- **Build toolchain:** Gradle 9.9.4 (`./gradlew`), Kotlin 2.2.21 (API and language level 2.2),
   and IntelliJ Platform Gradle Plugin 2.20.1. Gradle can run on JDK 21 or newer (for example,
   JDK 24) and compiles to Java 21 bytecode (`options.release = 21`).
-- **Target IDE and plugin dependencies:** Built against Rider `2025.3` (`pluginSinceBuild=253`,
-  with `untilBuild` left open so Rider `2026.3+` loads the plugin). Depends on the bundled
-  TextMate plugin (`org.jetbrains.plugins.textmate`), optional bundled JSON module
-  (`com.intellij.modules.json` for config schemas), and Marketplace plugin LSP4IJ
-  (`com.redhat.devtools.lsp4ij` `0.30.3`). Version properties live in `gradle.properties`.
-- **Dynamic build metadata:** On every build, `build.gradle.kts` computes the current local
-  `buildDatetime` (`yyyy-MM-dd HH:mm:ss z`) and patches `META-INF/plugin.xml` via `patchPluginXml`
-  with `<vendor>Dave Yost</vendor>` and an Overview description showing `Owner: Dave Yost`,
-  `Built by: Antigravity (Google DeepMind)`, and `Build time: <buildDatetime>`. This makes it easy
-  to confirm which build is loaded inside Rider's **Settings -> Plugins** view.
+- **Target IDEs and plugin dependencies:** Built against Rider `2025.3` (`pluginSinceBuild=253`,
+  with `untilBuild` left open for `2026.3+`) and verified against both Rider `2025.3` and CLion
+  `2025.3`. Depends on the bundled TextMate plugin (`org.jetbrains.plugins.textmate`), optional
+  bundled JSON module (`com.intellij.modules.json` for config schemas), and Marketplace plugin
+  LSP4IJ (`com.redhat.devtools.lsp4ij` `0.30.3`). Version properties live in `gradle.properties`.
+- **Plugin metadata & icons:** `build.gradle.kts` patches `META-INF/plugin.xml` via
+  `patchPluginXml` with Marketplace-ready description, `<change-notes>`, `<vendor>` link, and
+  `<idea-version>`. 40×40 SVG plugin icons live in `src/main/resources/META-INF/pluginIcon.svg`
+  and `pluginIcon_dark.svg`.
 
 ### Bundled `fstar-vscode-assistant` assets
 
@@ -149,7 +151,7 @@ serialization, and an end-to-end stdio integration test against the bundled `mai
 
 ## Rebuilding after changes
 
-Run these commands from the repository root (`/Users/yost/p/dev/fstarplugin`):
+Run these commands from the repository root:
 
 ```sh
 # Build the installable plugin zip -> build/distributions/FstarJetbrainsAssistant-1.0.0.zip
@@ -164,8 +166,12 @@ Run these commands from the repository root (`/Users/yost/p/dev/fstarplugin`):
 # Launch a separate sandboxed Rider instance with this plugin loaded
 ./gradlew runIde
 
-# Run JetBrains Plugin Verifier against Rider 2025.3
+# Run JetBrains Plugin Verifier against Rider and CLion 2025.3
 ./gradlew verifyPlugin
+
+# Generate (or regenerate) the local JetBrains Marketplace listing preview page
+# -> build/marketplace/listing-preview.html (also runs automatically after buildPlugin)
+./gradlew generateMarketplacePreview
 ```
 
 Notes when rebuilding:
@@ -173,10 +179,9 @@ Notes when rebuilding:
 - **Offline vs online builds:** Pass `--offline` for routine code or resource edits once
   `~/.gradle` caches are populated. Omit `--offline` whenever you change dependency or plugin
   versions in `build.gradle.kts` or `gradle.properties`.
-- **Build timestamp:** Every `./gradlew buildPlugin` run updates the `Build time:` timestamp
-  written into `META-INF/plugin.xml`.
-- **Version bumps:** Edit `pluginVersion` in `gradle.properties` to cut a new release version; the
-  output zip name changes to `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip`.
+- **Version bumps:** Edit `pluginVersion` in `gradle.properties` (and update `changeNotes` in
+  `build.gradle.kts` and `CHANGELOG.md`) to cut a new release version; the output zip name
+  changes to `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip`.
 - **Build duration:** `buildPlugin` runs `buildSearchableOptions`, which launches a brief headless
   Rider process to index Settings labels, so a full plugin build typically takes ~30–60 seconds.
 - **Sandboxed testing (`runIde`):** `./gradlew runIde` uses `.intellijPlatform/sandbox/` and does
@@ -385,7 +390,7 @@ before copying it into `src/main/resources/` or rebuilding the plugin:
   **Custom server.js / main.js:** field directly below it.
 - In the **Custom server.js / main.js:** field, type or browse to the full absolute path of your
   external standalone `main.js` file — for example:
-  - `/Users/yost/p/dev/fstar-vscode-assistant/lspserver/out/main.js` (from a local git checkout),
+  - `/path/to/fstar-vscode-assistant/lspserver/out/main.js` (from a local git checkout),
     or
   - `/tmp/fstar-vsix/extension/lspserver/out/main.js` (extracted from a `.vsix` archive).
 - Click **Apply** (or **OK**):

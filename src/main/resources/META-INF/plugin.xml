@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.github.daveyostcom.fstarjetbrainsassistant</id>
     <name>Fstar Assistant</name>
-    <vendor>Dave Yost</vendor>
+    <vendor url="https://github.com/daveyostcom/FstarJetbrainsAssistant">Dave Yost</vendor>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.textmate</depends>
