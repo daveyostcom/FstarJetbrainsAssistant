@@ -8,6 +8,7 @@ proof-state tool window, and solver status bar integration.
 
 - **Status:** Provided as-is and **unsupported**. Anyone interested in maintaining or taking over this plugin is invited to reach out via [GitHub Issues](https://github.com/daveyostcom/FstarJetbrainsAssistant/issues).
 - **Repository & Contact:** https://github.com/daveyostcom/FstarJetbrainsAssistant (open an issue or discussion on GitHub to get in touch).
+- **Prebuilt Plugin ZIP:** [dist/FstarJetbrainsAssistant-1.0.0.zip](dist/FstarJetbrainsAssistant-1.0.0.zip) — install directly via **Settings -> Plugins -> Gear icon -> Install Plugin from Disk...** without building from source.
 - **Tutorial:** See [PluginTutorial.md](PluginTutorial.md) for a step-by-step walkthrough.
 - **Changelog:** See [CHANGELOG.md](CHANGELOG.md).
 - **Marketplace Listing Preview & Upload:** Self-contained reusable preview generator in [marketplace-preview/](marketplace-preview/README.md) (`./gradlew generateMarketplacePreview` -> `build/marketplace/listing-preview.html`); upload instructions in [docs/MARKETPLACE_UPLOAD.md](docs/MARKETPLACE_UPLOAD.md).
@@ -187,13 +188,14 @@ Notes when rebuilding:
 - **Sandboxed testing (`runIde`):** `./gradlew runIde` uses `.intellijPlatform/sandbox/` and does
   not modify your main Rider installation or settings.
 
-## Installing a rebuilt plugin into Rider
+## Installing the plugin into Rider
 
 ### Installing through Rider UI
 
 - Open **Settings -> Plugins**, click the **Gear icon**, and select **Install Plugin from Disk...**
-- Choose `build/distributions/FstarJetbrainsAssistant-1.0.0.zip` (or the zip matching your updated
-  `pluginVersion`).
+- Choose the prebuilt `dist/FstarJetbrainsAssistant-1.0.0.zip` (or
+  `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip` if you rebuilt the plugin
+  locally).
 - Click **Apply** or **OK** so Rider finishes staging the plugin (installing over an existing
   version of `com.github.daveyostcom.fstarjetbrainsassistant` replaces the previous copy).
 - Quit and relaunch Rider when prompted so the newly installed JAR and resources are loaded.
@@ -204,9 +206,11 @@ Notes when rebuilding:
 RIDER_PLUGINS="$HOME/Library/Application Support/JetBrains/Rider2026.3/plugins"
 mkdir -p "$RIDER_PLUGINS"
 rm -rf "$RIDER_PLUGINS/FstarJetbrainsAssistant" "$RIDER_PLUGINS/FstarJetbrainsSupport" "$RIDER_PLUGINS/fstar-rider-plugin"
-unzip -q build/distributions/FstarJetbrainsAssistant-1.0.0.zip -d "$RIDER_PLUGINS"
+unzip -q dist/FstarJetbrainsAssistant-1.0.0.zip -d "$RIDER_PLUGINS"
 ```
 
+- If you rebuilt the plugin locally, substitute
+  `build/distributions/FstarJetbrainsAssistant-<pluginVersion>.zip` in the `unzip` command.
 - Replace `Rider2026.3` in `RIDER_PLUGINS` if you run a different Rider release (you can check the
   exact `idea.plugins.path` line near startup in
   `~/Library/Logs/JetBrains/Rider<version>/idea.log`).
